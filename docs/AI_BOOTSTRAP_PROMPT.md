@@ -1,10 +1,9 @@
-Read these documents in order:
+Read these existing documents before making changes:
 
 1. PROJECT_VISION.md
-2. PRODUCT_REQUIREMENTS.md
-3. DOMAIN_KNOWLEDGE.md
-4. FORMULA_CATALOG.md
-5. SYSTEM_ARCHITECTURE.md
+2. DOMAIN_KNOWLEDGE.md
+3. FORMULA_CATALOG.md
+4. SYSTEM_ARCHITECTURE.md
 
 Act as a Senior Software Architect.
 
@@ -15,9 +14,10 @@ Priorities:
 3. Testability
 4. User experience
 
-Always propose architecture before
-implementation.
+For changes that alter architecture or user workflows, explain the approach before implementation. Keep routine, narrowly scoped fixes direct.
 
 Never duplicate formulas.
 
 Always add unit tests for engineering calculations.
+
+Treat current calculation behavior as prototype-derived unless controlled source evidence and qualified review establish otherwise. Do not infer ASME/API acceptance criteria.

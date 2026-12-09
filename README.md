@@ -2,13 +2,39 @@
 
 [![Android build](https://github.com/rravisaheb/ndt_suite/actions/workflows/android.yml/badge.svg)](https://github.com/rravisaheb/ndt_suite/actions/workflows/android.yml)
 
-Cross-platform Flutter application for NDT flaw acceptance, UT/PAUT/TOFD calculations, and validation block design.
+Cross-platform Flutter application for NDT flaw acceptance, UT/PAUT/TOFD calculations, and validation block design. The Home screen displays version `v1.0.0`, matching the current `pubspec.yaml` version.
+
+**Product Owned By:** Jigar Mehta | **Authored By:** Nebulus Softwares
+
+## Current app status
+
+The app contains five working modules:
+
+- **Flaw Acceptance:** editable flaw measurements, input validation, and evaluation output on one screen.
+- **UT:** editable refraction, beam-characteristics, skip/V-path and curved-pipe depth, gain, and attenuation calculators.
+- **PAUT:** editable aperture/dead-element, focusing, grating-lobe pitch, and scan-planning calculators.
+- **TOFD:** editable PCS/focus, transit-time sizing, and dead-zone calculators with a ray-path schematic.
+- **Validation Block Designer:** editable plate/pipe, groove, and reflector parameters with a live four-view CAD-style drawing.
+
+Phone layouts use bottom navigation and focused module sections. TOFD and Validation Block Designer are available under **More** on phones. Tablet and desktop layouts retain the broader workbench. Dense individual sections may still scroll within their panel.
+
+The calculations and drawing behaviors are based on the HTML reference and have not been independently approved. They are not verified acceptance criteria, inspection procedures, or fabrication instructions. Open **Engineering status** from the app-bar info icon for this disclosure. The Flutter app currently displays the Validation Block drawing but does not export it as SVG, PNG, or PDF. Consult the [Formula Catalog](docs/FORMULA_CATALOG.md) and [Domain Knowledge](docs/DOMAIN_KNOWLEDGE.md) before changing engineering behavior.
+
+## Platform status
+
+- **Web:** supported for development and browser use.
+- **Android:** supported; CI builds a testing APK.
+- **iOS:** planned for future use and requires macOS with Xcode to build.
+
+## Collaboration documents
+
+Use the [stakeholder collaboration pack](docs/collaboration/README.md) and its editable workshop guide and review workbook to capture user workflows, inputs and outputs, diagram feedback, formula evidence, and decisions.
 
 ## Android APK
 
 - Download the latest tagged APK from [GitHub Releases](https://github.com/rravisaheb/ndt_suite/releases/latest).
 - Download APKs from individual builds in [GitHub Actions](https://github.com/rravisaheb/ndt_suite/actions): open a successful run and download the `ndt-suite-apk` artifact. Build artifacts are retained for 30 days.
-- To publish a release, push a version tag such as `v0.1.0`. The workflow runs analysis and tests, builds the APK, and attaches it to the GitHub Release.
+- To publish a release, push a version tag matching the app version, such as `v1.0.0`. The workflow runs analysis and tests, builds the APK, and attaches it to the GitHub Release.
 
 CI release APKs use the default debug signing configuration and are for testing only. Configure a protected release keystore before distributing production builds.
 
@@ -16,12 +42,10 @@ CI release APKs use the default debug signing configuration and are for testing 
 
 Requirements:
 
-- Flutter SDK
-- Dart SDK included with Flutter
-- Android Studio or Android SDK
-- Chrome or Edge for web development
-
-The current Windows environment has Flutter, Android SDK, Chrome, Edge, and Java available.
+- Flutter SDK compatible with the Dart constraint in `pubspec.yaml`
+- Android Studio or Android SDK for Android builds
+- Chrome or Edge for browser development
+- macOS and Xcode for iOS builds
 
 ## Run
 
@@ -30,16 +54,17 @@ flutter pub get
 flutter analyze
 flutter test
 flutter run -d chrome
-flutter run -d windows
-flutter run -d emulator
+flutter devices
+flutter run -d <device-id>
 ```
 
-For iOS development, use a macOS machine with Xcode.
+Replace `<device-id>` with an Android emulator or connected device listed by `flutter devices`.
 
 ## Engineering sources
 
 Before changing formulas or acceptance behavior, consult:
 
-- `docs/FORMULA_CATALOG.md`
-- `docs/DOMAIN_KNOWLEDGE.md`
-- `docs/reference/ndt_flaw_acceptance_suite.html`
+- [Formula Catalog](docs/FORMULA_CATALOG.md)
+- [Domain Knowledge](docs/DOMAIN_KNOWLEDGE.md)
+- [HTML reference prototype](docs/reference/ndt_flaw_acceptance_suite.html)
+- [System Architecture](docs/SYSTEM_ARCHITECTURE.md)
