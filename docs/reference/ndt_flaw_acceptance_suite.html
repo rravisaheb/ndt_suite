@@ -1,0 +1,3061 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NDT &amp; Flaw Acceptance Suite — Prepared by Jigarbhai Mehta (PCN Level 3)</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Plus Jakarta Sans', 'system-ui', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            navy: {
+              950: '#060c18',
+              900: '#0b1324',
+              800: '#131f38',
+              700: '#1e2f52',
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body {
+      font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+      background-color: #f1f5f9;
+      color: #0f172a;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .mono-num {
+      font-family: 'JetBrains Mono', monospace;
+      font-variant-numeric: tabular-nums;
+    }
+    .tab-btn {
+      transition: all 0.18s ease;
+    }
+    .tab-btn.active {
+      background-color: #2563eb;
+      color: #ffffff;
+      box-shadow: 0 4px 12px rgba(37, 99, 235, 0.35);
+    }
+    .mode-pill.active {
+      background-color: #0b1324;
+      color: #ffffff;
+      border-color: #0b1324;
+    }
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+    @media print {
+      body * {
+        visibility: hidden;
+      }
+      #cad-print-area, #cad-print-area * {
+        visibility: visible;
+      }
+      #cad-print-area {
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 100%;
+        box-shadow: none !important;
+        border: none !important;
+      }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- TOP INDUSTRIAL NAVIGATION BAR -->
+  <header class="bg-navy-900 text-white shadow-lg border-b border-slate-800 sticky top-0 z-40">
+    <div class="max-w-7xl mx-auto px-3 sm:px-6 py-3">
+      <div class="flex flex-col xl:flex-row xl:items-center xl:justify-between gap-3">
+        <!-- Brand Identity -->
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-blue-600/20 border border-blue-400/30 flex items-center justify-center shrink-0">
+            <svg class="w-6 h-6 text-blue-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+              <path d="M2 12h4l3-7 4 14 3-7h6" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </div>
+          <div>
+            <div class="flex flex-wrap items-center gap-2">
+              <h1 class="text-base sm:text-lg font-extrabold tracking-tight text-white">
+                NDT &amp; Flaw Acceptance Suite
+              </h1>
+              <span class="px-2 py-0.5 text-[11px] font-bold uppercase tracking-wider rounded-md bg-blue-500/20 text-blue-300 border border-blue-400/30">
+                PCN Level 3
+              </span>
+            </div>
+            <p class="text-xs text-slate-300 mt-0.5">
+              Prepared by <span class="font-semibold text-white">Jigarbhai Mehta</span> (PAUT | TOFD | UT) &bull; Fracture Acceptance &bull; Validation Block CAD &bull; UT / PAUT / TOFD
+            </p>
+          </div>
+        </div>
+
+        <!-- 5 Module Tabs -->
+        <nav class="flex items-center gap-1.5 overflow-x-auto no-scrollbar bg-navy-950/90 p-1.5 rounded-xl border border-slate-800" role="tablist">
+          <button type="button" onclick="switchMainTab('flaw')" id="tab-btn-flaw"
+            class="tab-btn active px-3 py-2.5 rounded-lg text-xs sm:text-sm font-bold whitespace-nowrap">
+            1. Flaw Acceptance (Code)
+          </button>
+          <button type="button" onclick="switchMainTab('cad')" id="tab-btn-cad"
+            class="tab-btn text-slate-300 hover:text-white hover:bg-slate-800/70 px-3 py-2.5 rounded-lg text-xs sm:text-sm font-bold whitespace-nowrap">
+            2. Validation Block Sketch (CAD)
+          </button>
+          <button type="button" onclick="switchMainTab('ut')" id="tab-btn-ut"
+            class="tab-btn text-slate-300 hover:text-white hover:bg-slate-800/70 px-3 py-2.5 rounded-lg text-xs sm:text-sm font-bold whitespace-nowrap">
+            3. UT Formulas
+          </button>
+          <button type="button" onclick="switchMainTab('paut')" id="tab-btn-paut"
+            class="tab-btn text-slate-300 hover:text-white hover:bg-slate-800/70 px-3 py-2.5 rounded-lg text-xs sm:text-sm font-bold whitespace-nowrap">
+            4. PAUT Formulas
+          </button>
+          <button type="button" onclick="switchMainTab('tofd')" id="tab-btn-tofd"
+            class="tab-btn text-slate-300 hover:text-white hover:bg-slate-800/70 px-3 py-2.5 rounded-lg text-xs sm:text-sm font-bold whitespace-nowrap">
+            5. TOFD Formulas
+          </button>
+        </nav>
+      </div>
+    </div>
+  </header>
+
+  <!-- MAIN WORKSPACE -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 py-5">
+
+    <!-- ===================================================================== -->
+    <!-- TAB 1: FLAW ACCEPTANCE (CODE)                                         -->
+    <!-- ===================================================================== -->
+    <section id="panel-flaw" class="space-y-5">
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 mb-3">
+          <div>
+            <h2 class="text-sm font-extrabold uppercase tracking-wider text-slate-800">Governing Fracture-Based Acceptance Standard</h2>
+            <p class="text-xs text-slate-500">Automatic subsurface-to-surface proximity classification (<span class="mono-num">S &le; 0.5h</span>) &amp; 2D bilinear interpolation</p>
+          </div>
+          <button type="button" onclick="loadSampleFlawCase()"
+            class="self-start sm:self-auto px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-300 transition">
+            Reset Sample Inputs
+          </button>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-2.5">
+          <button type="button" onclick="setFlawMode('b31')" id="mode-btn-b31"
+            class="mode-pill active text-left p-3.5 rounded-xl border-2 border-slate-200 transition">
+            <div class="text-xs font-extrabold uppercase tracking-wide opacity-80">Standard A</div>
+            <div class="text-sm font-bold mt-0.5">ASME B31.1 (&le;300 mm) &amp; B31.3 App. R</div>
+            <div class="text-[11px] opacity-75 mt-0.5">Tables R308.1 &amp; R308.2 (25–300 mm) + &lt;25 mm rules</div>
+          </button>
+
+          <button type="button" onclick="setFlawMode('div2')" id="mode-btn-div2"
+            class="mode-pill bg-white text-slate-800 hover:border-slate-400 text-left p-3.5 rounded-xl border-2 border-slate-200 transition">
+            <div class="text-xs font-extrabold uppercase tracking-wide text-blue-600">Standard B</div>
+            <div class="text-sm font-bold mt-0.5">ASME Sec. VIII Div. 2 (6–300 mm)</div>
+            <div class="text-[11px] text-slate-500 mt-0.5">Tables 7.8, 7.9 &amp; 7.10 with effective height a</div>
+          </button>
+
+          <button type="button" onclick="setFlawMode('api650')" id="mode-btn-api650"
+            class="mode-pill bg-white text-slate-800 hover:border-slate-400 text-left p-3.5 rounded-xl border-2 border-slate-200 transition">
+            <div class="text-xs font-extrabold uppercase tracking-wide text-blue-600">Standard C</div>
+            <div class="text-sm font-bold mt-0.5">API 650 Annex U (6 to &lt;44 mm)</div>
+            <div class="text-[11px] text-slate-500 mt-0.5">Table U-1 &amp; 75% non-amplitude recording check</div>
+          </button>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+        <div class="lg:col-span-5 space-y-5">
+          <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 sm:p-5">
+            <div class="flex items-center justify-between mb-4">
+              <h3 class="text-base font-bold text-slate-900">Weld &amp; Flaw Dimensions</h3>
+              <span class="px-2.5 py-1 rounded-md bg-slate-100 text-slate-700 text-xs font-bold">Units: mm</span>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label for="flaw-t" class="block text-xs font-bold uppercase tracking-wide text-slate-600 mb-1.5">Wall Thickness (t)</label>
+                <div class="relative">
+                  <input type="number" id="flaw-t" value="25.4" step="0.1" min="0.1" oninput="evaluateFlaw()"
+                    class="mono-num w-full rounded-xl border-2 border-slate-300 focus:border-blue-600 focus:outline-none px-3.5 py-3 text-base font-bold text-slate-900 bg-slate-50/60" />
+                  <span class="absolute right-3 top-1/2 -translate-y-1/2 text-xs font-bold text-slate-500 bg-slate-200/80 px-2 py-0.5 rounded">mm</span>
+                </div>
+              </div>
+
+              <div>
+                <label for="flaw-l" class="block text-xs font-bold uppercase tracking-wide text-slate-600 mb-1.5">Flaw Length (l)</label>
+                <div class="relative">
+                  <input type="number" id="flaw-l" value="8.0" step="0.1" min="0.1" oninput="evaluateFlaw()"
+                    class="mono-num w-full rounded-xl border-2 border-slate-300 focus:border-blue-600 focus:outline-none px-3.5 py-3 text-base font-bold text-slate-900 bg-slate-50/60" />
+                  <span class="absolute right-3 top-1/2 -translate-y-1/2 text-xs font-bold text-slate-500 bg-slate-200/80 px-2 py-0.5 rounded">mm</span>
+                </div>
+              </div>
+
+              <div>
+                <label for="flaw-h" class="block text-xs font-bold uppercase tracking-wide text-slate-600 mb-1.5">Through-Wall Height (h)</label>
+                <div class="relative">
+                  <input type="number" id="flaw-h" value="2.0" step="0.05" min="0.05" oninput="evaluateFlaw()"
+                    class="mono-num w-full rounded-xl border-2 border-slate-300 focus:border-blue-600 focus:outline-none px-3.5 py-3 text-base font-bold text-slate-900 bg-slate-50/60" />
+                  <span class="absolute right-3 top-1/2 -translate-y-1/2 text-xs font-bold text-slate-500 bg-slate-200/80 px-2 py-0.5 rounded">mm</span>
+                </div>
+              </div>
+
+              <div>
+                <label for="flaw-bottom" class="block text-xs font-bold uppercase tracking-wide text-slate-600 mb-1.5">Bottom Depth (d<sub>bottom</sub>)</label>
+                <div class="relative">
+                  <input type="number" id="flaw-bottom" value="25.0" step="0.1" min="0.1" oninput="evaluateFlaw()"
+                    class="mono-num w-full rounded-xl border-2 border-slate-300 focus:border-blue-600 focus:outline-none px-3.5 py-3 text-base font-bold text-slate-900 bg-slate-50/60" />
+                  <span class="absolute right-3 top-1/2 -translate-y-1/2 text-xs font-bold text-slate-500 bg-slate-200/80 px-2 py-0.5 rounded">mm</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="mt-4 pt-3.5 border-t border-slate-100 grid grid-cols-3 gap-2 text-center">
+              <div class="bg-slate-50 rounded-xl p-2 border border-slate-200/80">
+                <div class="text-[11px] font-semibold text-slate-500">Top Ligament (S<sub>top</sub>)</div>
+                <div id="flaw-s-top" class="mono-num text-sm font-bold text-slate-800 mt-0.5">—</div>
+              </div>
+              <div class="bg-slate-50 rounded-xl p-2 border border-slate-200/80">
+                <div class="text-[11px] font-semibold text-slate-500">Bottom Lig. (S<sub>bot</sub>)</div>
+                <div id="flaw-s-bot" class="mono-num text-sm font-bold text-slate-800 mt-0.5">—</div>
+              </div>
+              <div class="bg-slate-50 rounded-xl p-2 border border-slate-200/80">
+                <div class="text-[11px] font-semibold text-slate-500">Min Ligament (S)</div>
+                <div id="flaw-s-min" class="mono-num text-sm font-bold text-blue-700 mt-0.5">—</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 sm:p-5">
+            <div class="flex items-center justify-between mb-2">
+              <h3 class="text-sm font-extrabold uppercase tracking-wider text-slate-800">Weld Wall Cross-Section Schematic</h3>
+              <span id="svg-class-pill" class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-amber-100 text-amber-800">SURFACE</span>
+            </div>
+            <p class="text-xs text-slate-500 mb-3">
+              Dashed red zones mark the surface-proximity boundary (<span class="mono-num font-semibold">0.5 &times; h</span>) from OD and ID surfaces.
+            </p>
+            <div class="bg-slate-900 rounded-xl p-2 border border-slate-800 overflow-hidden">
+              <svg id="flaw-cross-svg" viewBox="0 0 420 220" class="w-full h-auto block"></svg>
+            </div>
+          </div>
+        </div>
+
+        <div class="lg:col-span-7 space-y-5">
+          <div id="flaw-error-banner" class="hidden rounded-2xl bg-red-600 text-white p-4 shadow-md border-2 border-red-800">
+            <div class="flex items-start gap-3">
+              <svg class="w-6 h-6 shrink-0 mt-0.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m9-.75a9 9 0 11-18 0 9 9 0 0118 0zm-9 3.75h.008v.008H12v-.008z"/>
+              </svg>
+              <div>
+                <h4 class="font-extrabold text-sm uppercase tracking-wider">Invalid Input / Out-of-Code Geometry</h4>
+                <p id="flaw-error-text" class="text-sm mt-1 font-medium text-red-50"></p>
+              </div>
+            </div>
+          </div>
+
+          <div id="flaw-verdict-card" class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-slate-200">
+              <div>
+                <div class="text-xs font-extrabold uppercase tracking-wider text-slate-500" id="flaw-code-title">
+                  ASME B31.1 &amp; ASME B31.3 Appendix R
+                </div>
+                <div class="text-lg sm:text-xl font-extrabold text-slate-900 mt-1" id="flaw-class-headline">
+                  SURFACE FLAW
+                </div>
+                <div class="text-xs text-slate-600 mt-1" id="flaw-tier-note">—</div>
+              </div>
+
+              <div id="flaw-status-badge"
+                class="px-6 py-3.5 rounded-2xl text-center font-black text-xl sm:text-2xl tracking-wider uppercase shadow-sm border-2 bg-red-600 text-white border-red-700 shrink-0">
+                REJECT
+              </div>
+            </div>
+
+            <div id="api650-record-banner" class="hidden mt-4 rounded-xl bg-amber-50 border-2 border-amber-400 p-3.5 flex items-center gap-3">
+              <span class="px-2 py-1 rounded bg-amber-500 text-white text-xs font-black uppercase">Alert</span>
+              <p class="text-xs sm:text-sm font-bold text-amber-900">
+                RECORD IT IF FOUND IN NON-AMPLITUDE TECHNIQUES (l &ge; 0.75 &times; l<sub>max</sub>)
+              </p>
+            </div>
+
+            <div class="mt-4 bg-slate-50 rounded-xl p-3.5 border border-slate-200">
+              <div class="text-xs font-bold uppercase tracking-wider text-slate-500">Evaluation Summary</div>
+              <p id="flaw-reason-text" class="text-sm font-semibold text-slate-800 mt-1"></p>
+            </div>
+
+            <div class="grid grid-cols-2 sm:grid-cols-3 gap-3 mt-4">
+              <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200">
+                <div class="text-xs font-semibold text-slate-500" id="lbl-eff-h">Evaluated Height (h)</div>
+                <div id="res-eff-h" class="mono-num text-lg font-extrabold text-slate-900 mt-1">—</div>
+              </div>
+
+              <div class="p-3.5 rounded-xl bg-blue-50/70 border border-blue-200">
+                <div class="text-xs font-semibold text-blue-800" id="lbl-max-h">Max Allowable Height</div>
+                <div id="res-max-h" class="mono-num text-lg font-extrabold text-blue-900 mt-1">—</div>
+              </div>
+
+              <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200">
+                <div class="text-xs font-semibold text-slate-500" id="lbl-aspect">Aspect Ratio</div>
+                <div id="res-aspect" class="mono-num text-lg font-extrabold text-slate-900 mt-1">—</div>
+              </div>
+
+              <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200">
+                <div class="text-xs font-semibold text-slate-500">Actual Length (l)</div>
+                <div id="res-act-l" class="mono-num text-lg font-extrabold text-slate-900 mt-1">—</div>
+              </div>
+
+              <div class="p-3.5 rounded-xl bg-blue-50/70 border border-blue-200">
+                <div class="text-xs font-semibold text-blue-800">Max Allowable Length</div>
+                <div id="res-max-l" class="mono-num text-lg font-extrabold text-blue-900 mt-1">—</div>
+              </div>
+
+              <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200">
+                <div class="text-xs font-semibold text-slate-500" id="lbl-ratio-t">Max Ratio (h/t or a/t)</div>
+                <div id="res-ratio-t" class="mono-num text-lg font-extrabold text-slate-900 mt-1">—</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 text-xs text-slate-600 space-y-1.5">
+            <div class="font-bold text-slate-800 uppercase tracking-wider">Fracture Mechanics Proximity Rules</div>
+            <p>&bull; <strong>Surface Proximity:</strong> <span class="mono-num font-semibold">S = min(d<sub>bottom</sub> &minus; h, t &minus; d<sub>bottom</sub>)</span>. If <span class="mono-num font-semibold">S &le; 0.5 &times; h</span>, the flaw is reclassified as <strong>SURFACE</strong>.</p>
+            <p>&bull; <strong>ASME Sec. VIII Div. 2 &amp; API 650 Annex U:</strong> Effective height <span class="mono-num font-semibold">a = h + S</span> when SURFACE; <span class="mono-num font-semibold">a = h / 2</span> when SUBSURFACE.</p>
+            <p>&bull; <strong>ASME B31.1 &amp; B31.3 App. R:</strong> Evaluates through-wall height <span class="mono-num font-semibold">h</span> and aspect ratio <span class="mono-num font-semibold">h / l</span> directly against Tables R308.1 / R308.2.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- TAB 2: VALIDATION BLOCK SKETCH GENERATOR (CAD-STYLE DRAWING)          -->
+    <!-- ===================================================================== -->
+    <section id="panel-cad" class="hidden space-y-5">
+      <div class="grid grid-cols-1 xl:grid-cols-12 gap-5">
+        <!-- Left Controls Panel (5 cols) -->
+        <div class="xl:col-span-5 space-y-4">
+
+          <!-- Card 1: Access Mode, Block Dimensions & Code -->
+          <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 sm:p-5 space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 pb-3">
+              <div>
+                <h2 class="text-base font-extrabold text-slate-900">1. Validation Block &amp; Access Mode</h2>
+                <p class="text-xs text-slate-500">One-Side Access (6 Near/Far Defects) or Two-Side Access (3 Defects)</p>
+              </div>
+              <button type="button" onclick="autoFitCADBlock()"
+                class="px-3 py-1.5 rounded-lg text-xs font-bold bg-blue-600 hover:bg-blue-700 text-white shadow-sm transition">
+                Auto-Fit Block Size
+              </button>
+            </div>
+
+            <!-- Access Mode Selector -->
+            <div class="grid grid-cols-2 gap-2">
+              <button type="button" onclick="setCADAccessMode('one-side')" id="cad-access-one"
+                class="mode-pill active p-3 rounded-xl border-2 border-slate-200 text-left transition">
+                <div class="text-xs font-extrabold uppercase">One-Side Access</div>
+                <div class="text-[11px] opacity-80 mt-0.5">6 Defects (Near &amp; Far Side)</div>
+              </button>
+              <button type="button" onclick="setCADAccessMode('two-side')" id="cad-access-two"
+                class="mode-pill bg-white text-slate-800 hover:border-slate-400 p-3 rounded-xl border-2 border-slate-200 text-left transition">
+                <div class="text-xs font-extrabold uppercase">Two-Side Access</div>
+                <div class="text-[11px] opacity-75 mt-0.5">3 Defects (OD / Sub / ID)</div>
+              </button>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs font-bold uppercase tracking-wide text-slate-600 mb-1">Governing Code</label>
+                <select id="cad-code" onchange="updateCADDrawing()"
+                  class="w-full rounded-xl border-2 border-slate-300 focus:border-blue-600 focus:outline-none px-3 py-2 text-xs sm:text-sm font-bold bg-slate-50">
+                  <option value="b31">ASME B31.1 / B31.3 App. R</option>
+                  <option value="div2">ASME Sec. VIII Div. 2</option>
+                </select>
+              </div>
+
+              <div>
+                <label class="block text-xs font-bold uppercase tracking-wide text-slate-600 mb-1">Block Geometry</label>
+                <select id="cad-geom" onchange="togglePipeODInput(); updateCADDrawing();"
+                  class="w-full rounded-xl border-2 border-slate-300 focus:border-blue-600 focus:outline-none px-3 py-2 text-xs sm:text-sm font-bold bg-slate-50">
+                  <option value="flat">Flat Plate Butt Weld</option>
+                  <option value="pipe">Curved Pipe Butt Weld</option>
+                </select>
+              </div>
+            </div>
+
+            <div id="cad-od-wrap" class="hidden">
+              <label class="block text-xs font-bold uppercase tracking-wide text-slate-600 mb-1">Pipe Outer Diameter OD (mm)</label>
+              <input type="number" id="cad-od" value="273.1" step="0.5" min="50" oninput="updateCADDrawing()"
+                class="mono-num w-full rounded-xl border-2 border-slate-300 focus:border-blue-600 focus:outline-none px-3 py-2 text-sm font-bold bg-slate-50" />
+            </div>
+
+            <div class="grid grid-cols-3 gap-2">
+              <div>
+                <label class="block text-[11px] font-bold uppercase text-slate-600 mb-1">Thickness T (mm)</label>
+                <input type="number" id="cad-t" value="25.4" step="0.2" min="6" max="450" oninput="updateCADDrawing()"
+                  class="mono-num w-full rounded-xl border-2 border-slate-300 focus:border-blue-600 focus:outline-none px-2.5 py-2 text-sm font-bold bg-slate-50" />
+              </div>
+              <div>
+                <label class="block text-[11px] font-bold uppercase text-slate-600 mb-1">Length L (mm)</label>
+                <input type="number" id="cad-L" value="450" step="5" min="100" oninput="updateCADDrawing()"
+                  class="mono-num w-full rounded-xl border-2 border-slate-300 focus:border-blue-600 focus:outline-none px-2.5 py-2 text-sm font-bold bg-slate-50" />
+              </div>
+              <div>
+                <label class="block text-[11px] font-bold uppercase text-slate-600 mb-1">Width W (mm)</label>
+                <input type="number" id="cad-W" value="250" step="5" min="100" oninput="updateCADDrawing()"
+                  class="mono-num w-full rounded-xl border-2 border-slate-300 focus:border-blue-600 focus:outline-none px-2.5 py-2 text-sm font-bold bg-slate-50" />
+              </div>
+            </div>
+
+            <!-- Flaw Scaling Slider -->
+            <div class="pt-2.5 border-t border-slate-200 space-y-1.5">
+              <div class="flex items-center justify-between">
+                <label for="cad-scale" class="text-xs font-bold uppercase tracking-wide text-slate-700">
+                  Flaw Size Scaling (Preserves Aspect Ratio)
+                </label>
+                <span id="cad-scale-label" class="mono-num px-2 py-0.5 rounded bg-navy-900 text-white text-xs font-bold">100%</span>
+              </div>
+              <input type="range" id="cad-scale" min="40" max="100" step="5" value="100" oninput="updateCADDrawing()"
+                class="w-full accent-blue-600 cursor-pointer" />
+              <div class="grid grid-cols-4 gap-1.5">
+                <button type="button" onclick="setCADScale(100)" class="py-1 rounded-lg text-xs font-bold bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-300">100%</button>
+                <button type="button" onclick="setCADScale(80)" class="py-1 rounded-lg text-xs font-bold bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-300">80%</button>
+                <button type="button" onclick="setCADScale(60)" class="py-1 rounded-lg text-xs font-bold bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-300">60%</button>
+                <button type="button" onclick="setCADScale(50)" class="py-1 rounded-lg text-xs font-bold bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-300">50%</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Card 2: Custom Weld Groove Design (Symmetry / Asymmetry & Compound Angles) -->
+          <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 sm:p-5 space-y-3.5">
+            <div class="flex items-center justify-between border-b border-slate-200 pb-2.5">
+              <div>
+                <h3 class="text-sm font-extrabold uppercase tracking-wider text-slate-900">2. Custom Weld Groove Design</h3>
+                <p class="text-[11px] text-slate-500">Compound Root / Hot Pass / Fill bevels (Symmetrical or Asymmetrical)</p>
+              </div>
+            </div>
+
+            <!-- Symmetry Toggle -->
+            <div class="grid grid-cols-2 gap-2">
+              <button type="button" onclick="setGrooveSymmetry('sym')" id="grv-sym-btn"
+                class="mode-pill active py-2 px-3 rounded-xl border-2 border-slate-200 text-xs font-extrabold uppercase transition">
+                Symmetrical Groove
+              </button>
+              <button type="button" onclick="setGrooveSymmetry('asym')" id="grv-asym-btn"
+                class="mode-pill bg-white text-slate-800 hover:border-slate-400 py-2 px-3 rounded-xl border-2 border-slate-200 text-xs font-extrabold uppercase transition">
+                Asymmetrical Groove
+              </button>
+            </div>
+
+            <!-- Root Gap, Root Height, Hot Pass Height -->
+            <div class="grid grid-cols-3 gap-2">
+              <div>
+                <label class="block text-[11px] font-bold text-slate-600 mb-1">Root Gap g (mm)</label>
+                <input type="number" id="grv-gap" value="3.0" step="0.5" min="0" max="20" oninput="updateCADDrawing()"
+                  class="mono-num w-full rounded-xl border border-slate-300 px-2.5 py-2 text-xs sm:text-sm font-bold bg-slate-50" />
+              </div>
+              <div>
+                <label class="block text-[11px] font-bold text-slate-600 mb-1">Root Height (mm)</label>
+                <input type="number" id="grv-root-h" value="2.0" step="0.5" min="0" oninput="updateCADDrawing()"
+                  class="mono-num w-full rounded-xl border border-slate-300 px-2.5 py-2 text-xs sm:text-sm font-bold bg-slate-50" />
+              </div>
+              <div>
+                <label class="block text-[11px] font-bold text-slate-600 mb-1">Hot Pass Ht (mm)</label>
+                <input type="number" id="grv-hp-h" value="4.0" step="0.5" min="0" oninput="updateCADDrawing()"
+                  class="mono-num w-full rounded-xl border border-slate-300 px-2.5 py-2 text-xs sm:text-sm font-bold bg-slate-50" />
+              </div>
+            </div>
+
+            <!-- Symmetrical Angles Container -->
+            <div id="grv-sym-angles" class="grid grid-cols-2 gap-2.5">
+              <div>
+                <label class="block text-[11px] font-bold text-slate-600 mb-1">Hot Pass Angle &alpha;<sub>HP</sub> (&deg;)</label>
+                <input type="number" id="grv-hp-ang-sym" value="37.5" step="0.5" min="0" max="75" oninput="updateCADDrawing()"
+                  class="mono-num w-full rounded-xl border border-slate-300 px-2.5 py-2 text-xs sm:text-sm font-bold bg-slate-50" />
+              </div>
+              <div>
+                <label class="block text-[11px] font-bold text-slate-600 mb-1">Fill Angle &alpha;<sub>Fill</sub> (&deg;)</label>
+                <input type="number" id="grv-fill-ang-sym" value="20.0" step="0.5" min="0" max="75" oninput="updateCADDrawing()"
+                  class="mono-num w-full rounded-xl border border-slate-300 px-2.5 py-2 text-xs sm:text-sm font-bold bg-slate-50" />
+              </div>
+            </div>
+
+            <!-- Asymmetrical Left (Near) & Right (Far) Angles Container -->
+            <div id="grv-asym-angles" class="hidden space-y-2 bg-blue-50/60 p-2.5 rounded-xl border border-blue-200">
+              <div class="grid grid-cols-2 gap-2">
+                <div>
+                  <label class="block text-[10px] font-extrabold text-blue-900 mb-1">Left/Near HP Angle (&deg;)</label>
+                  <input type="number" id="grv-hp-ang-l" value="35.0" step="0.5" min="0" max="75" oninput="updateCADDrawing()"
+                    class="mono-num w-full rounded-lg border border-blue-300 px-2.5 py-1.5 text-xs font-bold bg-white" />
+                </div>
+                <div>
+                  <label class="block text-[10px] font-extrabold text-indigo-900 mb-1">Right/Far HP Angle (&deg;)</label>
+                  <input type="number" id="grv-hp-ang-r" value="25.0" step="0.5" min="0" max="75" oninput="updateCADDrawing()"
+                    class="mono-num w-full rounded-lg border border-indigo-300 px-2.5 py-1.5 text-xs font-bold bg-white" />
+                </div>
+              </div>
+              <div class="grid grid-cols-2 gap-2">
+                <div>
+                  <label class="block text-[10px] font-extrabold text-blue-900 mb-1">Left/Near Fill Angle (&deg;)</label>
+                  <input type="number" id="grv-fill-ang-l" value="20.0" step="0.5" min="0" max="75" oninput="updateCADDrawing()"
+                    class="mono-num w-full rounded-lg border border-blue-300 px-2.5 py-1.5 text-xs font-bold bg-white" />
+                </div>
+                <div>
+                  <label class="block text-[10px] font-extrabold text-indigo-900 mb-1">Right/Far Fill Angle (&deg;)</label>
+                  <input type="number" id="grv-fill-ang-r" value="10.0" step="0.5" min="0" max="75" oninput="updateCADDrawing()"
+                    class="mono-num w-full rounded-lg border border-indigo-300 px-2.5 py-1.5 text-xs font-bold bg-white" />
+                </div>
+              </div>
+            </div>
+
+            <!-- Cap & Root Reinforcement -->
+            <div class="grid grid-cols-2 gap-2.5">
+              <div>
+                <label class="block text-[11px] font-bold text-slate-600 mb-1">OD Cap Height (mm)</label>
+                <input type="number" id="grv-cap-h" value="2.0" step="0.2" min="0" max="10" oninput="updateCADDrawing()"
+                  class="mono-num w-full rounded-xl border border-slate-300 px-2.5 py-1.5 text-xs font-bold bg-slate-50" />
+              </div>
+              <div>
+                <label class="block text-[11px] font-bold text-slate-600 mb-1">ID Root Pen. (mm)</label>
+                <input type="number" id="grv-id-pen" value="1.0" step="0.2" min="0" max="8" oninput="updateCADDrawing()"
+                  class="mono-num w-full rounded-xl border border-slate-300 px-2.5 py-1.5 text-xs font-bold bg-slate-50" />
+              </div>
+            </div>
+
+            <!-- Groove Validation Warning -->
+            <div id="grv-warn-banner" class="hidden p-2.5 rounded-xl bg-red-50 border border-red-300 text-xs font-bold text-red-800"></div>
+
+            <!-- Live Computed Groove Geometry Summary -->
+            <div class="grid grid-cols-3 gap-2 pt-2 border-t border-slate-100 text-center">
+              <div class="bg-slate-50 rounded-lg p-2 border border-slate-200">
+                <div class="text-[10px] font-bold text-slate-500">Fill Height</div>
+                <div id="grv-res-fillh" class="mono-num text-xs font-extrabold text-slate-900 mt-0.5">—</div>
+              </div>
+              <div class="bg-blue-50 rounded-lg p-2 border border-blue-200">
+                <div class="text-[10px] font-bold text-blue-800">OD Top Width</div>
+                <div id="grv-res-wod" class="mono-num text-xs font-extrabold text-blue-950 mt-0.5">—</div>
+              </div>
+              <div class="bg-slate-50 rounded-lg p-2 border border-slate-200">
+                <div class="text-[10px] font-bold text-slate-500">Included HP/Fill</div>
+                <div id="grv-res-inc" class="mono-num text-[11px] font-extrabold text-slate-900 mt-0.5">—</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Card 3: Defect Spacing, Subsurface Depth & Side Configuration -->
+          <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 sm:p-5 space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 pb-2.5">
+              <div>
+                <h3 class="text-sm font-extrabold uppercase tracking-wider text-slate-900">3. Defect Spacing &amp; Subsurface Depths</h3>
+                <p class="text-[11px] text-slate-500">Custom edge margins, inter-defect spacings &amp; depth from OD</p>
+              </div>
+              <div class="flex items-center gap-1.5">
+                <input type="number" id="uniform-spacing-val" value="45" step="5" min="10"
+                  class="mono-num w-16 rounded-lg border border-slate-300 px-2 py-1 text-xs font-bold bg-slate-50" />
+                <button type="button" onclick="applyUniformSpacings()"
+                  class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-slate-800 hover:bg-slate-700 text-white">
+                  Set All
+                </button>
+              </div>
+            </div>
+
+            <!-- Left & Right Edge Margins -->
+            <div class="grid grid-cols-2 gap-2.5 bg-slate-50 p-2.5 rounded-xl border border-slate-200">
+              <div>
+                <label class="block text-[10px] font-bold uppercase text-slate-600 mb-1">Left Edge Margin M<sub>L</sub> (mm)</label>
+                <input type="number" id="cad-margin-l" value="50" step="5" min="10" oninput="updateCADDrawing()"
+                  class="mono-num w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs font-bold bg-white" />
+              </div>
+              <div>
+                <label class="block text-[10px] font-bold uppercase text-slate-600 mb-1">Right Edge Margin M<sub>R</sub> (mm)</label>
+                <input type="number" id="cad-margin-r" value="50" step="5" min="10" oninput="updateCADDrawing()"
+                  class="mono-num w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs font-bold bg-white" />
+              </div>
+            </div>
+
+            <!-- Dynamic Defect Cards List -->
+            <div id="cad-defects-list" class="space-y-2.5 max-h-[380px] overflow-y-auto pr-1"></div>
+
+            <!-- Length Fit Banner -->
+            <div id="cad-fit-banner" class="p-2.5 rounded-xl text-xs font-bold border"></div>
+          </div>
+
+          <!-- Card 4: CAD Title Block Metadata -->
+          <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 sm:p-5 space-y-3">
+            <h3 class="text-sm font-extrabold uppercase tracking-wider text-slate-800">4. CAD Title Block Metadata</h3>
+            <div class="grid grid-cols-2 gap-2.5">
+              <div>
+                <label class="block text-[11px] font-bold text-slate-600 mb-1">Block ID</label>
+                <input type="text" id="meta-block-id" value="VAL-BLK-1S-01" oninput="updateCADDrawing()"
+                  class="mono-num w-full rounded-xl border border-slate-300 px-3 py-1.5 text-xs font-bold bg-slate-50" />
+              </div>
+              <div>
+                <label class="block text-[11px] font-bold text-slate-600 mb-1">Drawing No.</label>
+                <input type="text" id="meta-dwg-no" value="PAUT-VB-2026-001" oninput="updateCADDrawing()"
+                  class="mono-num w-full rounded-xl border border-slate-300 px-3 py-1.5 text-xs font-bold bg-slate-50" />
+              </div>
+              <div class="col-span-2">
+                <label class="block text-[11px] font-bold text-slate-600 mb-1">Material Specification</label>
+                <input type="text" id="meta-mat" value="SA-106 Gr.B / SA-312 TP304" oninput="updateCADDrawing()"
+                  class="w-full rounded-xl border border-slate-300 px-3 py-1.5 text-xs font-bold bg-slate-50" />
+              </div>
+              <div class="col-span-2">
+                <label class="block text-[11px] font-bold text-slate-600 mb-1">Prepared By</label>
+                <input type="text" id="meta-prep-by" value="Jigarbhai Mehta — PCN Level 3 (PAUT | TOFD | UT)" oninput="updateCADDrawing()"
+                  class="w-full rounded-xl border border-slate-300 px-3 py-1.5 text-xs font-bold bg-slate-50" />
+              </div>
+            </div>
+          </div>
+
+        </div>
+
+        <!-- Right CAD Sheet Canvas (7 cols) -->
+        <div class="xl:col-span-7 space-y-3">
+          <!-- Export Toolbar -->
+          <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-3.5 flex flex-wrap items-center justify-between gap-2.5">
+            <div class="flex items-center gap-2">
+              <span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span>
+              <span class="text-xs sm:text-sm font-extrabold text-slate-800">4-Panel CAD Fabrication Drawing Sheet</span>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <button type="button" onclick="downloadCADSVG()"
+                class="px-3 py-2 rounded-xl text-xs font-bold bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-300 transition">
+                Download SVG
+              </button>
+              <button type="button" onclick="downloadCADPNG()"
+                class="px-3 py-2 rounded-xl text-xs font-bold bg-blue-600 hover:bg-blue-700 text-white shadow-sm transition">
+                Download High-Res PNG
+              </button>
+              <button type="button" onclick="window.print()"
+                class="px-3 py-2 rounded-xl text-xs font-bold bg-navy-900 hover:bg-slate-800 text-white shadow-sm transition">
+                Print / Save PDF
+              </button>
+            </div>
+          </div>
+
+          <!-- Crisp White Blueprint CAD Sheet -->
+          <div id="cad-print-area" class="bg-white rounded-2xl shadow-md border-2 border-slate-300 p-2 sm:p-3 overflow-x-auto">
+            <svg id="cad-drawing-svg" viewBox="0 0 1240 960" xmlns="http://www.w3.org/2000/svg"
+              class="w-full min-w-[780px] h-auto block bg-white"></svg>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- TAB 3: UT FORMULAS                                                    -->
+    <!-- ===================================================================== -->
+    <section id="panel-ut" class="hidden space-y-5">
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
+          <div>
+            <h2 class="text-sm font-extrabold uppercase tracking-wider text-slate-800">Acoustic Velocity Material Presets</h2>
+            <p class="text-xs text-slate-500">Select a wedge/material pair to auto-fill velocities across UT calculators</p>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <button type="button" onclick="applyUTPreset('rexolite_cs')"
+              class="px-3 py-2 rounded-xl text-xs font-bold bg-navy-900 text-white hover:bg-blue-700 transition">
+              Rexolite (2337) &rarr; Carbon Steel (5920 / 3240 m/s)
+            </button>
+            <button type="button" onclick="applyUTPreset('acrylic_cs')"
+              class="px-3 py-2 rounded-xl text-xs font-bold bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-300 transition">
+              Acrylic (2730) &rarr; CS (5920 / 3240 m/s)
+            </button>
+            <button type="button" onclick="applyUTPreset('rexolite_ss')"
+              class="px-3 py-2 rounded-xl text-xs font-bold bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-300 transition">
+              Rexolite &rarr; SS / Inconel (5790 / 3100 m/s)
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between pb-3 border-b border-slate-200">
+              <div>
+                <h3 class="text-base font-extrabold text-slate-900">1. Snell's Law &amp; Critical Angles</h3>
+                <p class="text-xs text-slate-500 mono-num">sin(&theta;₁)/V₁ = sin(&theta;₂)/V₂</p>
+              </div>
+              <span class="px-2.5 py-1 rounded-md bg-blue-50 text-blue-700 text-xs font-bold">Refraction</span>
+            </div>
+
+            <div class="grid grid-cols-2 gap-3 mt-4">
+              <div>
+                <label class="block text-xs font-bold text-slate-600 mb-1">Wedge Velocity V₁ (m/s)</label>
+                <input type="number" id="ut-v1" value="2337" step="1" oninput="calcUT()"
+                  class="mono-num w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm font-bold bg-slate-50" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-600 mb-1">Incident Angle &theta;₁ (deg)</label>
+                <input type="number" id="ut-theta1" value="38.7" step="0.1" oninput="calcUT()"
+                  class="mono-num w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm font-bold bg-slate-50" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-600 mb-1">Longitudinal V₂<sub>L</sub> (m/s)</label>
+                <input type="number" id="ut-v2l" value="5920" step="1" oninput="calcUT()"
+                  class="mono-num w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm font-bold bg-slate-50" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-600 mb-1">Shear / Active V₂<sub>S</sub> (m/s)</label>
+                <input type="number" id="ut-v2s" value="3240" step="1" oninput="calcUT()"
+                  class="mono-num w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm font-bold bg-slate-50" />
+              </div>
+            </div>
+
+            <div id="ut-tir-alert" class="hidden mt-3 p-3 rounded-xl bg-red-50 border border-red-300 text-xs font-bold text-red-800">
+              Total Internal Reflection (&theta;₁ exceeds critical angle)!
+            </div>
+          </div>
+
+          <div class="grid grid-cols-3 gap-2.5 mt-4 pt-3 border-t border-slate-100">
+            <div class="p-3 rounded-xl bg-blue-50 border border-blue-200">
+              <div class="text-[11px] font-bold text-blue-800">Refracted &theta;₂</div>
+              <div id="ut-res-theta2" class="mono-num text-base font-extrabold text-blue-950 mt-0.5">—</div>
+            </div>
+            <div class="p-3 rounded-xl bg-slate-50 border border-slate-200">
+              <div class="text-[11px] font-bold text-slate-600">1st Critical (&theta;<sub>c1</sub>)</div>
+              <div id="ut-res-crit1" class="mono-num text-base font-extrabold text-slate-900 mt-0.5">—</div>
+            </div>
+            <div class="p-3 rounded-xl bg-slate-50 border border-slate-200">
+              <div class="text-[11px] font-bold text-slate-600">2nd Critical (&theta;<sub>c2</sub>)</div>
+              <div id="ut-res-crit2" class="mono-num text-base font-extrabold text-slate-900 mt-0.5">—</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between pb-3 border-b border-slate-200">
+              <div>
+                <h3 class="text-base font-extrabold text-slate-900">2. Wavelength, Near-Field &amp; Beam Spread</h3>
+                <p class="text-xs text-slate-500 mono-num">&lambda; = V/f &bull; N = D&sup2;f/(4V) &bull; sin(&gamma;) = k&lambda;/D</p>
+              </div>
+              <span class="px-2.5 py-1 rounded-md bg-blue-50 text-blue-700 text-xs font-bold">Sound Field</span>
+            </div>
+
+            <div class="grid grid-cols-2 gap-3 mt-4">
+              <div>
+                <label class="block text-xs font-bold text-slate-600 mb-1">Frequency f (MHz)</label>
+                <input type="number" id="ut-freq" value="4.0" step="0.25" min="0.1" oninput="calcUT()"
+                  class="mono-num w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm font-bold bg-slate-50" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-600 mb-1">Velocity V (m/s)</label>
+                <input type="number" id="ut-vel" value="3240" step="1" min="100" oninput="calcUT()"
+                  class="mono-num w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm font-bold bg-slate-50" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-600 mb-1">Element Dia D (mm)</label>
+                <input type="number" id="ut-dia" value="10.0" step="0.5" min="0.5" oninput="calcUT()"
+                  class="mono-num w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm font-bold bg-slate-50" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-600 mb-1">Sound Path Z (mm)</label>
+                <input type="number" id="ut-z" value="50.0" step="1" min="1" oninput="calcUT()"
+                  class="mono-num w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm font-bold bg-slate-50" />
+              </div>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 mt-4 pt-3 border-t border-slate-100">
+            <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200">
+              <div class="text-[11px] font-bold text-slate-500">Wavelength (&lambda;)</div>
+              <div id="ut-res-lambda" class="mono-num text-sm font-extrabold text-slate-900 mt-0.5">—</div>
+            </div>
+            <div class="p-2.5 rounded-xl bg-blue-50 border border-blue-200">
+              <div class="text-[11px] font-bold text-blue-800">Near-Field (N)</div>
+              <div id="ut-res-nf" class="mono-num text-sm font-extrabold text-blue-950 mt-0.5">—</div>
+            </div>
+            <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200">
+              <div class="text-[11px] font-bold text-slate-500">-6dB / -20dB</div>
+              <div id="ut-res-spread" class="mono-num text-sm font-extrabold text-slate-900 mt-0.5">—</div>
+            </div>
+            <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200">
+              <div class="text-[11px] font-bold text-slate-500">-6dB Dia at Z</div>
+              <div id="ut-res-beamdia" class="mono-num text-sm font-extrabold text-slate-900 mt-0.5">—</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between pb-3 border-b border-slate-200">
+              <div>
+                <h3 class="text-base font-extrabold text-slate-900">3. Skip Distance, V-Path &amp; Curved Pipe Depth</h3>
+                <p class="text-xs text-slate-500">Flat plate or curved pipe OD trigonometric depth correction</p>
+              </div>
+              <span class="px-2.5 py-1 rounded-md bg-blue-50 text-blue-700 text-xs font-bold">Trigonometry</span>
+            </div>
+
+            <div class="grid grid-cols-2 gap-3 mt-4">
+              <div>
+                <label class="block text-xs font-bold text-slate-600 mb-1">Wall Thickness t (mm)</label>
+                <input type="number" id="ut-skip-t" value="20.0" step="0.5" min="0.5" oninput="calcUT()"
+                  class="mono-num w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm font-bold bg-slate-50" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-600 mb-1">Pipe OD (mm, 0 = Flat)</label>
+                <input type="number" id="ut-skip-od" value="273.1" step="0.5" min="0" oninput="calcUT()"
+                  class="mono-num w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm font-bold bg-slate-50" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-600 mb-1">Refracted Angle &theta; (deg)</label>
+                <input type="number" id="ut-skip-ang" value="60.0" step="0.5" min="1" max="85" oninput="calcUT()"
+                  class="mono-num w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm font-bold bg-slate-50" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-600 mb-1">Sound Path SP (mm)</label>
+                <input type="number" id="ut-skip-sp" value="32.0" step="0.5" min="0.1" oninput="calcUT()"
+                  class="mono-num w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm font-bold bg-slate-50" />
+              </div>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 mt-4 pt-3 border-t border-slate-100">
+            <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200">
+              <div class="text-[11px] font-bold text-slate-500">Half / Full Skip</div>
+              <div id="ut-res-skips" class="mono-num text-xs font-extrabold text-slate-900 mt-0.5">—</div>
+            </div>
+            <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200">
+              <div class="text-[11px] font-bold text-slate-500">V-Path (1 Full Skip)</div>
+              <div id="ut-res-vpath" class="mono-num text-sm font-extrabold text-slate-900 mt-0.5">—</div>
+            </div>
+            <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200">
+              <div class="text-[11px] font-bold text-slate-500">Surface Dist / Leg</div>
+              <div id="ut-res-sd" class="mono-num text-xs font-extrabold text-indigo-700 mt-0.5">—</div>
+            </div>
+            <div class="p-2.5 rounded-xl bg-blue-50 border border-blue-200">
+              <div class="text-[11px] font-bold text-blue-800">True Depth (d)</div>
+              <div id="ut-res-depth" class="mono-num text-sm font-extrabold text-blue-950 mt-0.5">—</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between pb-3 border-b border-slate-200">
+              <div>
+                <h3 class="text-base font-extrabold text-slate-900">4. dB Gain, % FSH &amp; Attenuation</h3>
+                <p class="text-xs text-slate-500 mono-num">&Delta;dB = 20&middot;log₁₀(A₂/A₁) &bull; &Delta;dB<sub>dist</sub> = 20&middot;log₁₀(d₂/d₁) + &alpha;(d₂&minus;d₁)</p>
+              </div>
+              <span class="px-2.5 py-1 rounded-md bg-blue-50 text-blue-700 text-xs font-bold">Amplitude</span>
+            </div>
+
+            <div class="grid grid-cols-2 gap-3 mt-4">
+              <div>
+                <label class="block text-xs font-bold text-slate-600 mb-1">Initial Screen (% FSH)</label>
+                <input type="number" id="ut-fsh1" value="80" step="1" min="1" max="100" oninput="calcUT()"
+                  class="mono-num w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm font-bold bg-slate-50" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-600 mb-1">Gain Change &Delta;dB (dB)</label>
+                <input type="number" id="ut-db-change" value="-6.0" step="0.5" oninput="calcUT()"
+                  class="mono-num w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm font-bold bg-slate-50" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-600 mb-1">Path d₁ &rarr; d₂ (mm)</label>
+                <div class="grid grid-cols-2 gap-1.5">
+                  <input type="number" id="ut-d1" value="25" step="1" min="1" oninput="calcUT()"
+                    class="mono-num w-full rounded-xl border border-slate-300 px-2.5 py-2.5 text-sm font-bold bg-slate-50" />
+                  <input type="number" id="ut-d2" value="75" step="1" min="1" oninput="calcUT()"
+                    class="mono-num w-full rounded-xl border border-slate-300 px-2.5 py-2.5 text-sm font-bold bg-slate-50" />
+                </div>
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-600 mb-1">Attenuation &alpha; (dB/mm)</label>
+                <input type="number" id="ut-alpha" value="0.02" step="0.005" min="0" oninput="calcUT()"
+                  class="mono-num w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm font-bold bg-slate-50" />
+              </div>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-3 gap-2.5 mt-4 pt-3 border-t border-slate-100">
+            <div class="p-3 rounded-xl bg-slate-50 border border-slate-200">
+              <div class="text-[11px] font-bold text-slate-500">Amplitude Ratio</div>
+              <div id="ut-res-ampratio" class="mono-num text-base font-extrabold text-slate-900 mt-0.5">—</div>
+            </div>
+            <div class="p-3 rounded-xl bg-blue-50 border border-blue-200">
+              <div class="text-[11px] font-bold text-blue-800">New % FSH</div>
+              <div id="ut-res-fsh2" class="mono-num text-base font-extrabold text-blue-950 mt-0.5">—</div>
+            </div>
+            <div class="p-3 rounded-xl bg-slate-50 border border-slate-200">
+              <div class="text-[11px] font-bold text-slate-500">Distance + Atten &Delta;dB</div>
+              <div id="ut-res-distdb" class="mono-num text-base font-extrabold text-slate-900 mt-0.5">—</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- TAB 4: PAUT FORMULAS                                                  -->
+    <!-- ===================================================================== -->
+    <section id="panel-paut" class="hidden space-y-5">
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between pb-3 border-b border-slate-200">
+              <div>
+                <h3 class="text-base font-extrabold text-slate-900">1. Active Aperture &amp; Dead Element Check</h3>
+                <p class="text-xs text-slate-500 mono-num">A = (n &minus; 1)&middot;p + e &bull; ASME Sec. V / ISO 13588</p>
+              </div>
+              <span id="paut-dead-badge" class="px-3 py-1 rounded-lg text-xs font-black uppercase bg-emerald-600 text-white">PASS</span>
+            </div>
+
+            <div class="grid grid-cols-2 sm:grid-cols-3 gap-3 mt-4">
+              <div>
+                <label class="block text-xs font-bold text-slate-600 mb-1">Active Elements (n)</label>
+                <input type="number" id="paut-n" value="16" step="1" min="2" oninput="calcPAUT()"
+                  class="mono-num w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm font-bold bg-slate-50" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-600 mb-1">Pitch p (mm)</label>
+                <input type="number" id="paut-pitch" value="0.60" step="0.05" min="0.1" oninput="calcPAUT()"
+                  class="mono-num w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm font-bold bg-slate-50" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-600 mb-1">Element Width e (mm)</label>
+                <input type="number" id="paut-width" value="0.50" step="0.05" min="0.05" oninput="calcPAUT()"
+                  class="mono-num w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm font-bold bg-slate-50" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-600 mb-1">Total Elements</label>
+                <input type="number" id="paut-total-el" value="64" step="1" min="4" oninput="calcPAUT()"
+                  class="mono-num w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm font-bold bg-slate-50" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-600 mb-1">Dead Elements</label>
+                <input type="number" id="paut-dead-el" value="2" step="1" min="0" oninput="calcPAUT()"
+                  class="mono-num w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm font-bold bg-slate-50" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-600 mb-1">Max Consecutive Dead</label>
+                <input type="number" id="paut-consec-dead" value="1" step="1" min="0" oninput="calcPAUT()"
+                  class="mono-num w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm font-bold bg-slate-50" />
+              </div>
+            </div>
+          </div>
+
+          <div class="mt-4 pt-3 border-t border-slate-100 space-y-2">
+            <div class="grid grid-cols-3 gap-2.5">
+              <div class="p-3 rounded-xl bg-blue-50 border border-blue-200">
+                <div class="text-[11px] font-bold text-blue-800">Active Aperture (A)</div>
+                <div id="paut-res-aperture" class="mono-num text-base font-extrabold text-blue-950 mt-0.5">—</div>
+              </div>
+              <div class="p-3 rounded-xl bg-slate-50 border border-slate-200">
+                <div class="text-[11px] font-bold text-slate-500">Dead Elements %</div>
+                <div id="paut-res-deadpct" class="mono-num text-base font-extrabold text-slate-900 mt-0.5">—</div>
+              </div>
+              <div class="p-3 rounded-xl bg-slate-50 border border-slate-200">
+                <div class="text-[11px] font-bold text-slate-500">Adjacent Rule</div>
+                <div id="paut-res-adj" class="mono-num text-sm font-extrabold text-slate-900 mt-0.5">—</div>
+              </div>
+            </div>
+            <p class="text-xs text-slate-500">Code limit: Total dead elements &le; 25% and zero adjacent dead elements (&le; 1 consecutive).</p>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between pb-3 border-b border-slate-200">
+              <div>
+                <h3 class="text-base font-extrabold text-slate-900">2. Effective Near-Field &amp; -6 dB Focal Spot</h3>
+                <p class="text-xs text-slate-500 mono-num">W<sub>-6dB</sub> = 1.02 &middot; F &middot; &lambda; / A</p>
+              </div>
+              <span id="paut-focus-badge" class="px-2.5 py-1 rounded-lg text-xs font-bold bg-emerald-100 text-emerald-800">Valid Focus</span>
+            </div>
+
+            <div class="grid grid-cols-2 sm:grid-cols-3 gap-3 mt-4">
+              <div>
+                <label class="block text-xs font-bold text-slate-600 mb-1">Aperture A (mm)</label>
+                <input type="number" id="paut-f-a" value="9.5" step="0.1" min="0.5" oninput="calcPAUT()"
+                  class="mono-num w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm font-bold bg-slate-50" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-600 mb-1">Frequency f (MHz)</label>
+                <input type="number" id="paut-f-freq" value="5.0" step="0.25" min="0.5" oninput="calcPAUT()"
+                  class="mono-num w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm font-bold bg-slate-50" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-600 mb-1">Component V (m/s)</label>
+                <input type="number" id="paut-f-vel" value="3240" step="10" min="500" oninput="calcPAUT()"
+                  class="mono-num w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm font-bold bg-slate-50" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-600 mb-1">Wedge Path Z<sub>w</sub> (mm)</label>
+                <input type="number" id="paut-f-zw" value="14.0" step="0.5" min="0" oninput="calcPAUT()"
+                  class="mono-num w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm font-bold bg-slate-50" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-600 mb-1">Wedge V<sub>w</sub> (m/s)</label>
+                <input type="number" id="paut-f-vw" value="2337" step="10" min="500" oninput="calcPAUT()"
+                  class="mono-num w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm font-bold bg-slate-50" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-600 mb-1">Target Focal Path F (mm)</label>
+                <input type="number" id="paut-f-depth" value="22.0" step="0.5" min="1" oninput="calcPAUT()"
+                  class="mono-num w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm font-bold bg-slate-50" />
+              </div>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-3 gap-2.5 mt-4 pt-3 border-t border-slate-100">
+            <div class="p-3 rounded-xl bg-slate-50 border border-slate-200">
+              <div class="text-[11px] font-bold text-slate-500">Eff. Near-Field (N<sub>eff</sub>)</div>
+              <div id="paut-res-neff" class="mono-num text-base font-extrabold text-slate-900 mt-0.5">—</div>
+            </div>
+            <div class="p-3 rounded-xl bg-blue-50 border border-blue-200">
+              <div class="text-[11px] font-bold text-blue-800">-6 dB Focal Width</div>
+              <div id="paut-res-spot" class="mono-num text-base font-extrabold text-blue-950 mt-0.5">—</div>
+            </div>
+            <div class="p-3 rounded-xl bg-slate-50 border border-slate-200">
+              <div class="text-[11px] font-bold text-slate-500">Focus Ratio (F/N<sub>eff</sub>)</div>
+              <div id="paut-res-fratio" class="mono-num text-base font-extrabold text-slate-900 mt-0.5">—</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between pb-3 border-b border-slate-200">
+              <div>
+                <h3 class="text-base font-extrabold text-slate-900">3. Grating-Lobe Critical Pitch Check (p<sub>max</sub>)</h3>
+                <p class="text-xs text-slate-500 mono-num">p<sub>max</sub> = &lambda; / (1 + sin(&theta;<sub>s</sub>))</p>
+              </div>
+              <span id="paut-gl-badge" class="px-3 py-1 rounded-lg text-xs font-black uppercase bg-emerald-600 text-white">Lobe-Free</span>
+            </div>
+
+            <div class="grid grid-cols-2 gap-3 mt-4">
+              <div>
+                <label class="block text-xs font-bold text-slate-600 mb-1">Element Pitch p (mm)</label>
+                <input type="number" id="paut-gl-p" value="0.60" step="0.05" min="0.1" oninput="calcPAUT()"
+                  class="mono-num w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm font-bold bg-slate-50" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-600 mb-1">Frequency f (MHz)</label>
+                <input type="number" id="paut-gl-f" value="5.0" step="0.25" min="0.5" oninput="calcPAUT()"
+                  class="mono-num w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm font-bold bg-slate-50" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-600 mb-1">Component V (m/s)</label>
+                <input type="number" id="paut-gl-v" value="3240" step="10" min="500" oninput="calcPAUT()"
+                  class="mono-num w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm font-bold bg-slate-50" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-600 mb-1">Max Steered Angle &theta;<sub>s</sub> (deg)</label>
+                <input type="number" id="paut-gl-ang" value="65.0" step="1" min="0" max="85" oninput="calcPAUT()"
+                  class="mono-num w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm font-bold bg-slate-50" />
+              </div>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-3 gap-2.5 mt-4 pt-3 border-t border-slate-100">
+            <div class="p-3 rounded-xl bg-blue-50 border border-blue-200">
+              <div class="text-[11px] font-bold text-blue-800">Critical Pitch (p<sub>max</sub>)</div>
+              <div id="paut-res-pmax" class="mono-num text-base font-extrabold text-blue-950 mt-0.5">—</div>
+            </div>
+            <div class="p-3 rounded-xl bg-slate-50 border border-slate-200">
+              <div class="text-[11px] font-bold text-slate-500">Pitch Ratio (p/&lambda;)</div>
+              <div id="paut-res-plambda" class="mono-num text-base font-extrabold text-slate-900 mt-0.5">—</div>
+            </div>
+            <div class="p-3 rounded-xl bg-slate-50 border border-slate-200">
+              <div class="text-[11px] font-bold text-slate-500">Grating Lobe Angle</div>
+              <div id="paut-res-glang" class="mono-num text-sm font-extrabold text-slate-900 mt-0.5">—</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between pb-3 border-b border-slate-200">
+              <div>
+                <h3 class="text-base font-extrabold text-slate-900">4. Encoder Step &amp; Max Scan Speed (V<sub>max</sub>)</h3>
+                <p class="text-xs text-slate-500 mono-num">V<sub>max</sub> = PRF &middot; step / averaging &bull; ASME Sec. V Art. 4</p>
+              </div>
+              <span class="px-2.5 py-1 rounded-md bg-blue-50 text-blue-700 text-xs font-bold">Scan Plan</span>
+            </div>
+
+            <div class="grid grid-cols-2 sm:grid-cols-3 gap-3 mt-4">
+              <div>
+                <label class="block text-xs font-bold text-slate-600 mb-1">Wall Thickness t (mm)</label>
+                <input type="number" id="paut-sc-t" value="25.4" step="0.5" min="1" oninput="calcPAUT()"
+                  class="mono-num w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm font-bold bg-slate-50" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-600 mb-1">Pulse Rep. Freq PRF (Hz)</label>
+                <input type="number" id="paut-sc-prf" value="150" step="10" min="1" oninput="calcPAUT()"
+                  class="mono-num w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm font-bold bg-slate-50" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-600 mb-1">Signal Averaging</label>
+                <input type="number" id="paut-sc-avg" value="1" step="1" min="1" max="16" oninput="calcPAUT()"
+                  class="mono-num w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm font-bold bg-slate-50" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-600 mb-1">Bevel Angle &beta; (deg)</label>
+                <input type="number" id="paut-sc-bevel" value="30" step="1" min="0" max="60" oninput="calcPAUT()"
+                  class="mono-num w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm font-bold bg-slate-50" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-600 mb-1">Index Offset (mm)</label>
+                <input type="number" id="paut-sc-offset" value="12.0" step="0.5" min="0" oninput="calcPAUT()"
+                  class="mono-num w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm font-bold bg-slate-50" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-600 mb-1">1st / 2nd Leg Angle</label>
+                <div id="paut-res-covang" class="mono-num w-full rounded-xl border border-slate-200 px-3 py-2.5 text-sm font-extrabold bg-slate-100 text-slate-800">—</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-3 gap-2.5 mt-4 pt-3 border-t border-slate-100">
+            <div class="p-3 rounded-xl bg-blue-50 border border-blue-200">
+              <div class="text-[11px] font-bold text-blue-800">Max Encoder Step</div>
+              <div id="paut-res-step" class="mono-num text-base font-extrabold text-blue-950 mt-0.5">—</div>
+            </div>
+            <div class="p-3 rounded-xl bg-slate-50 border border-slate-200">
+              <div class="text-[11px] font-bold text-slate-500">Max Scan Speed (V<sub>max</sub>)</div>
+              <div id="paut-res-speed" class="mono-num text-base font-extrabold text-slate-900 mt-0.5">—</div>
+            </div>
+            <div class="p-3 rounded-xl bg-slate-50 border border-slate-200">
+              <div class="text-[11px] font-bold text-slate-500">Weld Half-Cap</div>
+              <div id="paut-res-halfcap" class="mono-num text-base font-extrabold text-slate-900 mt-0.5">—</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- TAB 5: TOFD FORMULAS                                                  -->
+    <!-- ===================================================================== -->
+    <section id="panel-tofd" class="hidden space-y-5">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+        <div class="lg:col-span-7 space-y-5">
+          <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5">
+            <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-200">
+              <div>
+                <h3 class="text-base font-extrabold text-slate-900">1. Optimal Probe Center Separation (PCS)</h3>
+                <p class="text-xs text-slate-500 mono-num">PCS = 2 &middot; d<sub>focus</sub> &middot; tan(&theta;)</p>
+              </div>
+              <div class="flex items-center gap-1.5">
+                <button type="button" onclick="setTOFDFocus(0.5)" class="px-2.5 py-1 rounded-lg text-xs font-bold bg-slate-100 hover:bg-slate-200 border border-slate-300">1/2 t</button>
+                <button type="button" onclick="setTOFDFocus(0.6667)" class="px-2.5 py-1 rounded-lg text-xs font-bold bg-slate-100 hover:bg-slate-200 border border-slate-300">2/3 t</button>
+                <button type="button" onclick="setTOFDFocus(0.75)" class="px-2.5 py-1 rounded-lg text-xs font-bold bg-slate-100 hover:bg-slate-200 border border-slate-300">3/4 t</button>
+                <button type="button" onclick="syncPCSDown()" class="px-2.5 py-1 rounded-lg text-xs font-bold bg-blue-600 hover:bg-blue-700 text-white">Apply &darr;</button>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-3 gap-3 mt-4">
+              <div>
+                <label class="block text-xs font-bold text-slate-600 mb-1">Thickness t (mm)</label>
+                <input type="number" id="tofd-pcs-t" value="25.0" step="0.5" min="1" oninput="calcTOFD()"
+                  class="mono-num w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm font-bold bg-slate-50" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-600 mb-1">Probe Angle &theta; (deg)</label>
+                <input type="number" id="tofd-pcs-ang" value="60" step="1" min="30" max="80" oninput="calcTOFD()"
+                  class="mono-num w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm font-bold bg-slate-50" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-600 mb-1">Focus Fraction (d<sub>focus</sub>/t)</label>
+                <input type="number" id="tofd-pcs-frac" value="0.67" step="0.01" min="0.1" max="1.0" oninput="calcTOFD()"
+                  class="mono-num w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm font-bold bg-slate-50" />
+              </div>
+            </div>
+
+            <div class="grid grid-cols-3 gap-2.5 mt-4 pt-3 border-t border-slate-100">
+              <div class="p-3 rounded-xl bg-blue-50 border border-blue-200">
+                <div class="text-[11px] font-bold text-blue-800">Optimal PCS</div>
+                <div id="tofd-res-optpcs" class="mono-num text-base font-extrabold text-blue-950 mt-0.5">—</div>
+              </div>
+              <div class="p-3 rounded-xl bg-slate-50 border border-slate-200">
+                <div class="text-[11px] font-bold text-slate-500">Half-PCS (S = PCS/2)</div>
+                <div id="tofd-res-halfpcs" class="mono-num text-base font-extrabold text-slate-900 mt-0.5">—</div>
+              </div>
+              <div class="p-3 rounded-xl bg-slate-50 border border-slate-200">
+                <div class="text-[11px] font-bold text-slate-500">Beam Intersection (d<sub>focus</sub>)</div>
+                <div id="tofd-res-intdepth" class="mono-num text-base font-extrabold text-slate-900 mt-0.5">—</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5">
+            <div class="flex items-center justify-between pb-3 border-b border-slate-200">
+              <div>
+                <h3 class="text-base font-extrabold text-slate-900">2. Flaw Depth &amp; Height from Transit Times</h3>
+                <p class="text-xs text-slate-500 mono-num">d = &radic;[ (V<sub>L</sub>(t &minus; 2t<sub>w</sub>)/2)&sup2; &minus; S&sup2; ]</p>
+              </div>
+              <span class="px-2.5 py-1 rounded-md bg-blue-50 text-blue-700 text-xs font-bold">Tip Diffraction</span>
+            </div>
+
+            <div class="grid grid-cols-2 sm:grid-cols-3 gap-3 mt-4">
+              <div>
+                <label class="block text-xs font-bold text-slate-600 mb-1">Active PCS (mm)</label>
+                <input type="number" id="tofd-pcs" value="58.0" step="0.5" min="1" oninput="calcTOFD()"
+                  class="mono-num w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm font-bold bg-slate-50" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-600 mb-1">Long. Velocity V<sub>L</sub> (m/s)</label>
+                <input type="number" id="tofd-vl" value="5920" step="10" min="1000" oninput="calcTOFD()"
+                  class="mono-num w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm font-bold bg-slate-50" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-600 mb-1">Thickness t (mm)</label>
+                <input type="number" id="tofd-t" value="25.0" step="0.5" min="1" oninput="calcTOFD()"
+                  class="mono-num w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm font-bold bg-slate-50" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-600 mb-1">2-Way Wedge Delay 2t<sub>w</sub> (&mu;s)</label>
+                <input type="number" id="tofd-tw" value="6.40" step="0.05" min="0" oninput="calcTOFD()"
+                  class="mono-num w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm font-bold bg-slate-50" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-600 mb-1">Upper Tip Time t₁ (&mu;s)</label>
+                <input type="number" id="tofd-t1" value="16.90" step="0.05" min="0" oninput="calcTOFD()"
+                  class="mono-num w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm font-bold bg-slate-50" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-600 mb-1">Lower Tip Time t₂ (&mu;s)</label>
+                <input type="number" id="tofd-t2" value="17.85" step="0.05" min="0" oninput="calcTOFD()"
+                  class="mono-num w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm font-bold bg-slate-50" />
+              </div>
+            </div>
+
+            <div class="grid grid-cols-2 sm:grid-cols-5 gap-2 mt-4 pt-3 border-t border-slate-100">
+              <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200">
+                <div class="text-[10px] font-bold text-slate-500">Expected t<sub>LW</sub></div>
+                <div id="tofd-res-tlw" class="mono-num text-xs sm:text-sm font-extrabold text-slate-900 mt-0.5">—</div>
+              </div>
+              <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200">
+                <div class="text-[10px] font-bold text-slate-500">Expected t<sub>BW</sub></div>
+                <div id="tofd-res-tbw" class="mono-num text-xs sm:text-sm font-extrabold text-slate-900 mt-0.5">—</div>
+              </div>
+              <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200">
+                <div class="text-[10px] font-bold text-slate-500">Upper Depth d₁</div>
+                <div id="tofd-res-d1" class="mono-num text-xs sm:text-sm font-extrabold text-slate-900 mt-0.5">—</div>
+              </div>
+              <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200">
+                <div class="text-[10px] font-bold text-slate-500">Lower Depth d₂</div>
+                <div id="tofd-res-d2" class="mono-num text-xs sm:text-sm font-extrabold text-slate-900 mt-0.5">—</div>
+              </div>
+              <div class="col-span-2 sm:col-span-1 p-2.5 rounded-xl bg-blue-600 text-white">
+                <div class="text-[10px] font-bold text-blue-100">Flaw Height h</div>
+                <div id="tofd-res-h" class="mono-num text-sm font-extrabold mt-0.5">—</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5">
+            <div class="flex items-center justify-between pb-3 border-b border-slate-200">
+              <div>
+                <h3 class="text-base font-extrabold text-slate-900">3. OD Lateral-Wave &amp; ID Backwall Dead Zones</h3>
+                <p class="text-xs text-slate-500">Resolution thickness blind zones from pulse ring duration &tau;</p>
+              </div>
+              <span class="px-2.5 py-1 rounded-md bg-amber-50 text-amber-800 text-xs font-bold">Dead Zones</span>
+            </div>
+
+            <div class="grid grid-cols-2 gap-3 mt-4">
+              <div>
+                <label class="block text-xs font-bold text-slate-600 mb-1">Probe Frequency f (MHz)</label>
+                <input type="number" id="tofd-dz-f" value="10.0" step="0.5" min="1" oninput="calcTOFD()"
+                  class="mono-num w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm font-bold bg-slate-50" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-600 mb-1">Pulse Ring Cycles (1.5–2.0)</label>
+                <input type="number" id="tofd-dz-cyc" value="1.5" step="0.1" min="0.5" max="5" oninput="calcTOFD()"
+                  class="mono-num w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm font-bold bg-slate-50" />
+              </div>
+            </div>
+
+            <div class="grid grid-cols-3 gap-2.5 mt-4 pt-3 border-t border-slate-100">
+              <div class="p-3 rounded-xl bg-slate-50 border border-slate-200">
+                <div class="text-[11px] font-bold text-slate-500">Pulse Duration (&tau;)</div>
+                <div id="tofd-res-tau" class="mono-num text-base font-extrabold text-slate-900 mt-0.5">—</div>
+              </div>
+              <div class="p-3 rounded-xl bg-amber-50 border border-amber-200">
+                <div class="text-[11px] font-bold text-amber-900">OD Dead Zone (LW)</div>
+                <div id="tofd-res-oddz" class="mono-num text-base font-extrabold text-amber-950 mt-0.5">—</div>
+              </div>
+              <div class="p-3 rounded-xl bg-amber-50 border border-amber-200">
+                <div class="text-[11px] font-bold text-amber-900">ID Dead Zone (BW)</div>
+                <div id="tofd-res-iddz" class="mono-num text-base font-extrabold text-amber-950 mt-0.5">—</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="lg:col-span-5">
+          <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 sticky top-24">
+            <div class="flex items-center justify-between mb-2">
+              <h3 class="text-sm font-extrabold uppercase tracking-wider text-slate-800">Live TOFD Ray-Path Schematic</h3>
+              <span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-blue-100 text-blue-800">Pitch-Catch</span>
+            </div>
+            <p class="text-xs text-slate-500 mb-3">
+              Displays Lateral Wave, Upper/Lower Tip Diffractions, Backwall Echo, and OD/ID Dead Zones.
+            </p>
+            <div class="bg-slate-900 rounded-xl p-2 border border-slate-800">
+              <svg id="tofd-ray-svg" viewBox="0 0 420 330" class="w-full h-auto block"></svg>
+            </div>
+            <div class="mt-3 grid grid-cols-2 gap-2 text-[11px] text-slate-600">
+              <div class="flex items-center gap-2"><span class="w-3 h-1 bg-cyan-400 inline-block rounded"></span> Lateral Wave (t<sub>LW</sub>)</div>
+              <div class="flex items-center gap-2"><span class="w-3 h-1 bg-amber-400 inline-block rounded"></span> Upper Tip (t₁ / d₁)</div>
+              <div class="flex items-center gap-2"><span class="w-3 h-1 bg-rose-400 inline-block rounded"></span> Lower Tip (t₂ / d₂)</div>
+              <div class="flex items-center gap-2"><span class="w-3 h-1 bg-emerald-400 inline-block rounded"></span> Backwall Echo (t<sub>BW</sub>)</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- FOOTER -->
+  <footer class="bg-white border-t border-slate-200 mt-10 py-4 px-4 text-center text-xs text-slate-500">
+    <p class="font-semibold text-slate-700">NDT &amp; Flaw Acceptance Suite &mdash; Prepared by Jigarbhai Mehta (PCN Level 3 — PAUT | TOFD | UT)</p>
+    <p class="mt-0.5">ASME B31.1 &bull; ASME B31.3 App. R &bull; ASME Sec. VIII Div. 2 &bull; API 650 Annex U &bull; Validation Block CAD &bull; UT / PAUT / TOFD</p>
+  </footer>
+
+  <!-- ===================================================================== -->
+  <!-- COMPLETE SELF-CONTAINED ENGINEERING & CAD ENGINE                      -->
+  <!-- ===================================================================== -->
+  <script>
+    // -------------------------------------------------------------------------
+    // 1. TAB & MODE SWITCHING
+    // -------------------------------------------------------------------------
+    let currentFlawMode = 'b31';
+
+    function switchMainTab(tabId) {
+      const tabs = ['flaw', 'cad', 'ut', 'paut', 'tofd'];
+      tabs.forEach(t => {
+        const panel = document.getElementById('panel-' + t);
+        const btn = document.getElementById('tab-btn-' + t);
+        if (t === tabId) {
+          panel.classList.remove('hidden');
+          btn.classList.add('active');
+          btn.classList.remove('text-slate-300');
+        } else {
+          panel.classList.add('hidden');
+          btn.classList.remove('active');
+          btn.classList.add('text-slate-300');
+        }
+      });
+      if (tabId === 'cad') updateCADDrawing();
+    }
+
+    function setFlawMode(mode) {
+      currentFlawMode = mode;
+      ['b31', 'div2', 'api650'].forEach(m => {
+        const btn = document.getElementById('mode-btn-' + m);
+        if (m === mode) {
+          btn.classList.add('active');
+          btn.classList.remove('bg-white', 'text-slate-800');
+        } else {
+          btn.classList.remove('active');
+          btn.classList.add('bg-white', 'text-slate-800');
+        }
+      });
+      evaluateFlaw();
+    }
+
+    function loadSampleFlawCase() {
+      document.getElementById('flaw-t').value = '25.4';
+      document.getElementById('flaw-l').value = '8.0';
+      document.getElementById('flaw-h').value = '2.0';
+      document.getElementById('flaw-bottom').value = '25.0';
+      evaluateFlaw();
+    }
+
+    // -------------------------------------------------------------------------
+    // 2. CODE LOOKUP TABLES & 2D BILINEAR INTERPOLATION
+    // -------------------------------------------------------------------------
+    const B31_SURF_TABLE = [
+      [0.00, 0.031, 0.019], [0.05, 0.033, 0.020], [0.10, 0.036, 0.022],
+      [0.15, 0.041, 0.025], [0.20, 0.047, 0.028], [0.25, 0.055, 0.033],
+      [0.30, 0.064, 0.038], [0.35, 0.074, 0.044], [0.40, 0.083, 0.050],
+      [0.45, 0.085, 0.051], [0.50, 0.087, 0.052]
+    ];
+
+    const B31_SUB_TABLE = [
+      [0.00, 0.068, 0.040], [0.10, 0.076, 0.044], [0.20, 0.086, 0.050],
+      [0.30, 0.108, 0.058], [0.40, 0.132, 0.066], [0.60, 0.180, 0.094],
+      [0.80, 0.232, 0.122], [0.90, 0.258, 0.138], [1.00, 0.286, 0.152]
+    ];
+
+    const DIV2_T78_TABLE = [
+      [6,  0.95, 0.48, 6.4], [7,  0.97, 0.49, 6.4], [8,  1.00, 0.50, 6.4],
+      [9,  1.02, 0.51, 6.4], [10, 1.04, 0.52, 6.4], [11, 1.07, 0.54, 6.4],
+      [12, 1.10, 0.55, 6.4], [13, 1.13, 0.57, 6.4]
+    ];
+
+    const DIV2_T710_SURF = [
+      [0.00, 0.031, 0.019], [0.05, 0.033, 0.020], [0.10, 0.036, 0.022],
+      [0.15, 0.041, 0.025], [0.20, 0.047, 0.028], [0.25, 0.055, 0.033],
+      [0.30, 0.064, 0.038], [0.35, 0.074, 0.044], [0.40, 0.083, 0.050],
+      [0.50, 0.087, 0.052]
+    ];
+
+    const DIV2_T710_SUB = [
+      [0.00, 0.034, 0.020], [0.05, 0.038, 0.022], [0.10, 0.043, 0.025],
+      [0.15, 0.054, 0.029], [0.20, 0.066, 0.034], [0.25, 0.078, 0.040],
+      [0.30, 0.090, 0.047], [0.40, 0.116, 0.061], [0.45, 0.129, 0.069],
+      [0.50, 0.143, 0.076]
+    ];
+
+    const API650_TABLE = [
+      [6,  8, 4, 3,  5,  3,  0, 0, 0],
+      [10, 8, 8, 4,  5,  3,  0, 0, 0],
+      [13, 8, 8, 4, 14,  5,  4, 0, 0],
+      [19, 8, 8, 4, 38,  8,  5, 4, 3],
+      [25, 9, 8, 4, 75, 13,  8, 6, 5],
+      [32, 9, 8, 4,100, 20,  9, 8, 6],
+      [40, 9, 8, 4,125, 30, 10, 8, 8]
+    ];
+
+    function bilinearLookup(table, aspectRatio, t, tLowBreak, tHighBreak) {
+      const maxAR = table[table.length - 1][0];
+      const ar = Math.max(0, Math.min(aspectRatio, maxAR));
+
+      let valLowT = table[0][1];
+      let valHighT = table[0][2];
+
+      for (let i = 0; i < table.length - 1; i++) {
+        const [ar0, l0, h0] = table[i];
+        const [ar1, l1, h1] = table[i + 1];
+        if (ar >= ar0 && ar <= ar1) {
+          const frac = (ar1 === ar0) ? 0 : (ar - ar0) / (ar1 - ar0);
+          valLowT = l0 + frac * (l1 - l0);
+          valHighT = h0 + frac * (h1 - h0);
+          break;
+        }
+      }
+
+      if (t <= tLowBreak) return valLowT;
+      if (t >= tHighBreak) return valHighT;
+      const tFrac = (t - tLowBreak) / (tHighBreak - tLowBreak);
+      return valLowT + tFrac * (valHighT - valLowT);
+    }
+
+    function interpDiv2T78(t, isSurface) {
+      const col = isSurface ? 1 : 2;
+      if (t <= 6) return DIV2_T78_TABLE[0][col];
+      if (t >= 13) return DIV2_T78_TABLE[DIV2_T78_TABLE.length - 1][col];
+      for (let i = 0; i < DIV2_T78_TABLE.length - 1; i++) {
+        const t0 = DIV2_T78_TABLE[i][0];
+        const t1 = DIV2_T78_TABLE[i + 1][0];
+        if (t >= t0 && t <= t1) {
+          const v0 = DIV2_T78_TABLE[i][col];
+          const v1 = DIV2_T78_TABLE[i + 1][col];
+          return v0 + ((t - t0) / (t1 - t0)) * (v1 - v0);
+        }
+      }
+      return DIV2_T78_TABLE[0][col];
+    }
+
+    // -------------------------------------------------------------------------
+    // 3. TAB 1: FLAW ACCEPTANCE EVALUATION & SVG SCHEMATIC
+    // -------------------------------------------------------------------------
+    function showFlawError(msg) {
+      document.getElementById('flaw-error-text').textContent = msg;
+      document.getElementById('flaw-error-banner').classList.remove('hidden');
+      document.getElementById('flaw-verdict-card').classList.add('opacity-40', 'pointer-events-none');
+    }
+
+    function hideFlawError() {
+      document.getElementById('flaw-error-banner').classList.add('hidden');
+      document.getElementById('flaw-verdict-card').classList.remove('opacity-40', 'pointer-events-none');
+    }
+
+    function evaluateFlaw() {
+      const t = parseFloat(document.getElementById('flaw-t').value);
+      const l = parseFloat(document.getElementById('flaw-l').value);
+      const h = parseFloat(document.getElementById('flaw-h').value);
+      const dBot = parseFloat(document.getElementById('flaw-bottom').value);
+
+      if (isNaN(t) || isNaN(l) || isNaN(h) || isNaN(dBot) || t <= 0 || l <= 0 || h <= 0 || dBot <= 0) {
+        showFlawError('All dimensions (t, l, h, Bottom Depth) must be positive numbers greater than zero.');
+        renderFlawSchematic(25, 2, 12, 'SUBSURFACE', 10);
+        return;
+      }
+      if (dBot < h) {
+        showFlawError(`Bottom Depth (${dBot.toFixed(2)} mm) cannot be less than Flaw Height (${h.toFixed(2)} mm).`);
+        renderFlawSchematic(t, h, dBot, 'SUBSURFACE', 0);
+        return;
+      }
+      if (h > t || dBot > t) {
+        showFlawError(`Flaw Height (${h.toFixed(2)} mm) and Bottom Depth (${dBot.toFixed(2)} mm) cannot exceed Wall Thickness (${t.toFixed(2)} mm).`);
+        renderFlawSchematic(t, h, dBot, 'SURFACE', 0);
+        return;
+      }
+
+      const sTop = dBot - h;
+      const sBot = t - dBot;
+      const S = Math.min(sTop, sBot);
+      const isSurface = S <= 0.5 * h;
+      const flawType = isSurface ? 'SURFACE' : 'SUBSURFACE';
+      const surfSide = (sTop <= 0.5 * h) ? 'Surface from TOP (OD) side' : 'Surface from BOTTOM (ID) side';
+
+      document.getElementById('flaw-s-top').textContent = sTop.toFixed(2) + ' mm';
+      document.getElementById('flaw-s-bot').textContent = sBot.toFixed(2) + ' mm';
+      document.getElementById('flaw-s-min').textContent = S.toFixed(2) + ' mm';
+
+      const svgPill = document.getElementById('svg-class-pill');
+      svgPill.textContent = flawType;
+      svgPill.className = isSurface
+        ? 'px-2.5 py-0.5 rounded-full text-xs font-bold bg-amber-100 text-amber-800'
+        : 'px-2.5 py-0.5 rounded-full text-xs font-bold bg-indigo-100 text-indigo-800';
+
+      renderFlawSchematic(t, h, dBot, flawType, S);
+      document.getElementById('api650-record-banner').classList.add('hidden');
+
+      let codeTitle = '', tierNote = '', accepted = false, reason = '';
+      let evalHLabel = '', evalHVal = '', maxHVal = '', aspectLabel = '', aspectVal = '', maxLVal = '', maxRatioVal = '';
+
+      if (currentFlawMode === 'b31') {
+        if (t > 300) {
+          showFlawError(`Wall thickness t = ${t.toFixed(2)} mm exceeds 300.0 mm limit for ASME B31.1 / B31.3 Appendix R.`);
+          return;
+        }
+        hideFlawError();
+        codeTitle = 'ASME B31.1 & ASME B31.3 Appendix R';
+        const hl = h / l;
+        const htActual = h / t;
+
+        if (t < 25) {
+          tierNote = 'Thickness Tier: t < 25 mm (ASME B31.1 Appendix O; B31.3 App. R applies ≥ 25 mm)';
+          const maxL = 6.4;
+          const maxHT = isSurface ? 0.100 : 0.286;
+          const maxH = maxHT * t;
+          const failL = l > maxL;
+          const failH = htActual > maxHT;
+          accepted = !failL && !failH;
+
+          reason = accepted
+            ? `Accepted: Length (${l.toFixed(2)} mm ≤ 6.40 mm) and height (${h.toFixed(2)} mm ≤ ${maxH.toFixed(2)} mm) comply.`
+            : 'Rejected: ' + [
+                failL ? `Length ${l.toFixed(2)} mm > 6.40 mm` : '',
+                failH ? `Height ${h.toFixed(2)} mm (h/t = ${htActual.toFixed(3)}) > ${maxH.toFixed(2)} mm (h/t = ${maxHT.toFixed(3)})` : ''
+              ].filter(Boolean).join('; ') + '.';
+
+          evalHLabel = 'Through-Wall Height (h)';
+          evalHVal = `${h.toFixed(2)} mm`;
+          maxHVal = `${maxH.toFixed(2)} mm`;
+          aspectLabel = 'Aspect Ratio (h/l)';
+          aspectVal = hl.toFixed(3);
+          maxLVal = '6.40 mm';
+          maxRatioVal = `${maxHT.toFixed(3)} (h/t)`;
+        } else {
+          tierNote = `Thickness Tier: 25 ≤ t ≤ 300 mm (Tables R308.1 / R308.2 — ${t <= 65 ? '25–65 mm' : t >= 100 ? '100–300 mm' : '2D interpolation 65–100 mm'})`;
+          const table = isSurface ? B31_SURF_TABLE : B31_SUB_TABLE;
+          const maxHT = bilinearLookup(table, hl, t, 65, 100);
+          const maxH = maxHT * t;
+          const maxL = hl > 0 ? Math.min(4 * t, maxH / hl) : 4 * t;
+
+          const failL = l > 4 * t;
+          const failH = h > maxH;
+          accepted = !failL && !failH;
+
+          reason = accepted
+            ? `Accepted: Height (${h.toFixed(2)} mm ≤ ${maxH.toFixed(2)} mm) and length (${l.toFixed(2)} mm ≤ 4t = ${(4*t).toFixed(1)} mm) comply.`
+            : 'Rejected: ' + [
+                failL ? `Length ${l.toFixed(2)} mm > 4t (${(4*t).toFixed(2)} mm)` : '',
+                failH ? `Height ${h.toFixed(2)} mm > max ${maxH.toFixed(2)} mm (h/t = ${maxHT.toFixed(4)})` : ''
+              ].filter(Boolean).join('; ') + '.';
+
+          evalHLabel = 'Through-Wall Height (h)';
+          evalHVal = `${h.toFixed(2)} mm`;
+          maxHVal = `${maxH.toFixed(2)} mm`;
+          aspectLabel = 'Aspect Ratio (h/l)';
+          aspectVal = hl.toFixed(3) + (hl > (isSurface ? 0.5 : 1.0) ? ' (clamped)' : '');
+          maxLVal = `${maxL.toFixed(2)} mm`;
+          maxRatioVal = `${maxHT.toFixed(4)} (h/t)`;
+        }
+      } else if (currentFlawMode === 'div2') {
+        if (t < 6 || t > 300) {
+          showFlawError(`Wall thickness t = ${t.toFixed(2)} mm is outside ASME Sec. VIII Div. 2 range (6.0 to 300.0 mm).`);
+          return;
+        }
+        hideFlawError();
+        codeTitle = 'ASME Section VIII, Division 2 (Part 7)';
+        const effA = isSurface ? (h + S) : (h / 2);
+        const al = effA / l;
+
+        if (t < 13) {
+          tierNote = 'Thickness Tier: 6 ≤ t < 13 mm (Table 7.8 Linear Interpolation)';
+          const maxA = interpDiv2T78(t, isSurface);
+          const maxL = 6.4;
+          const failL = l > maxL;
+          const failA = effA > maxA;
+          accepted = !failL && !failA;
+
+          reason = accepted
+            ? `Accepted: Effective height a = ${effA.toFixed(2)} mm (≤ ${maxA.toFixed(2)} mm) and length l = ${l.toFixed(2)} mm (≤ 6.40 mm) comply.`
+            : 'Rejected: ' + [
+                failL ? `Length ${l.toFixed(2)} mm > 6.40 mm` : '',
+                failA ? `Effective height a = ${effA.toFixed(2)} mm > Table 7.8 limit ${maxA.toFixed(2)} mm` : ''
+              ].filter(Boolean).join('; ') + '.';
+
+          evalHLabel = isSurface ? 'Effective Height a (h+S)' : 'Effective Half-Ht a (h/2)';
+          evalHVal = `${effA.toFixed(2)} mm`;
+          maxHVal = `${maxA.toFixed(2)} mm`;
+          aspectLabel = 'Effective Ratio (a/l)';
+          aspectVal = al.toFixed(3);
+          maxLVal = '6.40 mm';
+          maxRatioVal = `${(maxA / t).toFixed(4)} (a/t)`;
+        } else if (t < 25) {
+          tierNote = 'Thickness Tier: 13 ≤ t < 25 mm (Table 7.9)';
+          const maxAT = isSurface ? 0.087 : 0.143;
+          const maxA = maxAT * t;
+          const maxL = 6.4;
+          const failL = l > maxL;
+          const failA = effA > maxA;
+          accepted = !failL && !failA;
+
+          reason = accepted
+            ? `Accepted: Effective height a = ${effA.toFixed(2)} mm (≤ ${maxA.toFixed(2)} mm) and length l = ${l.toFixed(2)} mm (≤ 6.40 mm) comply.`
+            : 'Rejected: ' + [
+                failL ? `Length ${l.toFixed(2)} mm > 6.40 mm` : '',
+                failA ? `Effective height a = ${effA.toFixed(2)} mm > Table 7.9 limit ${maxA.toFixed(2)} mm` : ''
+              ].filter(Boolean).join('; ') + '.';
+
+          evalHLabel = isSurface ? 'Effective Height a (h+S)' : 'Effective Half-Ht a (h/2)';
+          evalHVal = `${effA.toFixed(2)} mm`;
+          maxHVal = `${maxA.toFixed(2)} mm`;
+          aspectLabel = 'Effective Ratio (a/l)';
+          aspectVal = al.toFixed(3);
+          maxLVal = '6.40 mm';
+          maxRatioVal = `${maxAT.toFixed(3)} (a/t)`;
+        } else {
+          tierNote = `Thickness Tier: 25 ≤ t ≤ 300 mm (Table 7.10 — ${t <= 64 ? '25–64 mm' : t >= 100 ? '100–300 mm' : '2D interpolation 64–100 mm'})`;
+          const table = isSurface ? DIV2_T710_SURF : DIV2_T710_SUB;
+          const maxAT = bilinearLookup(table, al, t, 64, 100);
+          const maxA = maxAT * t;
+          const maxL = al > 0 ? Math.min(4 * t, maxA / al) : 4 * t;
+          const failL = l > 4 * t;
+          const failA = effA > maxA;
+          accepted = !failL && !failA;
+
+          reason = accepted
+            ? `Accepted: Effective height a = ${effA.toFixed(2)} mm (≤ ${maxA.toFixed(2)} mm) and length l = ${l.toFixed(2)} mm (≤ 4t = ${(4*t).toFixed(1)} mm) comply.`
+            : 'Rejected: ' + [
+                failL ? `Length ${l.toFixed(2)} mm > 4t (${(4*t).toFixed(2)} mm)` : '',
+                failA ? `Effective height a = ${effA.toFixed(2)} mm > Table 7.10 limit ${maxA.toFixed(2)} mm (a/t = ${maxAT.toFixed(4)})` : ''
+              ].filter(Boolean).join('; ') + '.';
+
+          evalHLabel = isSurface ? 'Effective Height a (h+S)' : 'Effective Half-Ht a (h/2)';
+          evalHVal = `${effA.toFixed(2)} mm`;
+          maxHVal = `${maxA.toFixed(2)} mm`;
+          aspectLabel = 'Effective Ratio (a/l)';
+          aspectVal = al.toFixed(3) + (al > 0.5 ? ' (clamped)' : '');
+          maxLVal = `${maxL.toFixed(2)} mm`;
+          maxRatioVal = `${maxAT.toFixed(4)} (a/t)`;
+        }
+      } else if (currentFlawMode === 'api650') {
+        if (t < 6 || t >= 44) {
+          showFlawError(`Wall thickness t = ${t.toFixed(2)} mm is outside API 650 Annex U range (6.0 mm to < 44.0 mm).`);
+          return;
+        }
+        hideFlawError();
+        codeTitle = 'API 650 Annex U (Table U-1)';
+        tierNote = 'Step-Bracket Lookup by Thickness & Effective Flaw Height (a)';
+        const effA = isSurface ? (h + S) : (h / 2);
+
+        let row = API650_TABLE[0];
+        for (let i = 0; i < API650_TABLE.length; i++) {
+          if (t >= API650_TABLE[i][0]) row = API650_TABLE[i];
+        }
+
+        let maxL = 0;
+        const maxPermittedA = isSurface ? 3.0 : 6.0;
+        let heightExceedsCap = false;
+
+        if (isSurface) {
+          if (effA <= 2.0) maxL = row[1];
+          else if (effA <= 2.5) maxL = row[2];
+          else if (effA <= 3.0) maxL = row[3];
+          else heightExceedsCap = true;
+        } else {
+          if (effA <= 2.0) maxL = row[4];
+          else if (effA <= 3.0) maxL = row[5];
+          else if (effA <= 4.0) maxL = row[6];
+          else if (effA <= 5.0) maxL = row[7];
+          else if (effA <= 6.0) maxL = row[8];
+          else heightExceedsCap = true;
+        }
+
+        if (heightExceedsCap) {
+          accepted = false;
+          reason = `Rejected: Effective height a = ${effA.toFixed(2)} mm exceeds max permitted ${flawType.toLowerCase()} height (${maxPermittedA.toFixed(1)} mm).`;
+        } else if (maxL === 0) {
+          accepted = false;
+          reason = `Rejected: Effective height a = ${effA.toFixed(2)} mm is not permitted (Max Length = 0 mm) for t ≥ ${row[0]} mm bracket.`;
+        } else if (l > maxL) {
+          accepted = false;
+          reason = `Rejected: Flaw length l = ${l.toFixed(2)} mm exceeds Table U-1 limit of ${maxL.toFixed(1)} mm.`;
+        } else {
+          accepted = true;
+          reason = `Accepted: Effective height a = ${effA.toFixed(2)} mm and length l = ${l.toFixed(2)} mm (≤ ${maxL.toFixed(1)} mm) comply with Table U-1.`;
+        }
+
+        if (maxL > 0 && l >= 0.75 * maxL) {
+          document.getElementById('api650-record-banner').classList.remove('hidden');
+        }
+
+        evalHLabel = isSurface ? 'Effective Height a (h+S)' : 'Effective Half-Ht a (h/2)';
+        evalHVal = `${effA.toFixed(2)} mm`;
+        maxHVal = `${maxPermittedA.toFixed(1)} mm (Cap)`;
+        aspectLabel = 'Thickness Bracket';
+        aspectVal = `t ≥ ${row[0]} mm`;
+        maxLVal = `${maxL.toFixed(1)} mm`;
+        maxRatioVal = `${(effA / t).toFixed(4)} (a/t)`;
+      }
+
+      document.getElementById('flaw-code-title').textContent = codeTitle;
+      document.getElementById('flaw-class-headline').textContent = isSurface ? `SURFACE FLAW (${surfSide})` : 'SUBSURFACE FLAW (Embedded)';
+      document.getElementById('flaw-tier-note').textContent = tierNote;
+      document.getElementById('flaw-reason-text').textContent = reason;
+
+      const badge = document.getElementById('flaw-status-badge');
+      badge.textContent = accepted ? 'ACCEPT' : 'REJECT';
+      badge.className = accepted
+        ? 'px-6 py-3.5 rounded-2xl text-center font-black text-xl sm:text-2xl tracking-wider uppercase shadow-sm border-2 bg-emerald-600 text-white border-emerald-700 shrink-0'
+        : 'px-6 py-3.5 rounded-2xl text-center font-black text-xl sm:text-2xl tracking-wider uppercase shadow-sm border-2 bg-red-600 text-white border-red-700 shrink-0';
+
+      document.getElementById('lbl-eff-h').textContent = evalHLabel;
+      document.getElementById('res-eff-h').textContent = evalHVal;
+      document.getElementById('res-max-h').textContent = maxHVal;
+      document.getElementById('lbl-aspect').textContent = aspectLabel;
+      document.getElementById('res-aspect').textContent = aspectVal;
+      document.getElementById('res-act-l').textContent = `${l.toFixed(2)} mm`;
+      document.getElementById('res-max-l').textContent = maxLVal;
+      document.getElementById('res-ratio-t').textContent = maxRatioVal;
+    }
+
+    function renderFlawSchematic(t, h, dBot, flawType, S) {
+      const svg = document.getElementById('flaw-cross-svg');
+      const wallTop = 38, wallH = 144, wallBot = wallTop + wallH, wallX = 75, wallW = 240;
+      const safeT = Math.max(t, 0.1);
+      const scale = wallH / safeT;
+      const proxZonePx = Math.min(wallH * 0.45, Math.max(2, 0.5 * h * scale));
+      const flawHpx = Math.min(wallH, Math.max(5, h * scale));
+      const flawBotY = Math.min(wallBot, Math.max(wallTop + flawHpx, wallTop + dBot * scale));
+      const flawTopY = flawBotY - flawHpx;
+      const isSurf = flawType === 'SURFACE';
+      const flawColor = isSurf ? '#f59e0b' : '#38bdf8';
+
+      svg.innerHTML = `
+        <rect x="${wallX}" y="${wallTop}" width="${wallW}" height="${wallH}" fill="#1e293b" stroke="#64748b" stroke-width="2" rx="4"/>
+        <rect x="${wallX + 1}" y="${wallTop + 1}" width="${wallW - 2}" height="${proxZonePx}" fill="#ef4444" fill-opacity="0.18"/>
+        <line x1="${wallX}" y1="${wallTop + proxZonePx}" x2="${wallX + wallW}" y2="${wallTop + proxZonePx}" stroke="#f87171" stroke-width="1.2" stroke-dasharray="4 3"/>
+        <rect x="${wallX + 1}" y="${wallBot - proxZonePx - 1}" width="${wallW - 2}" height="${proxZonePx}" fill="#ef4444" fill-opacity="0.18"/>
+        <line x1="${wallX}" y1="${wallBot - proxZonePx}" x2="${wallX + wallW}" y2="${wallBot - proxZonePx}" stroke="#f87171" stroke-width="1.2" stroke-dasharray="4 3"/>
+        <line x1="${wallX + wallW / 2}" y1="${wallTop - 8}" x2="${wallX + wallW / 2}" y2="${wallBot + 8}" stroke="#475569" stroke-width="1" stroke-dasharray="6 4"/>
+        <rect x="${wallX + wallW / 2 - 22}" y="${flawTopY}" width="44" height="${flawHpx}" fill="${flawColor}" stroke="#ffffff" stroke-width="1.5" rx="3"/>
+        <text x="${wallX}" y="${wallTop - 12}" fill="#cbd5e1" font-size="11" font-weight="700">TOP (OD) — 0.0 mm</text>
+        <text x="${wallX}" y="${wallBot + 18}" fill="#cbd5e1" font-size="11" font-weight="700">BOTTOM (ID) — ${t.toFixed(1)} mm</text>
+        <line x1="42" y1="${wallTop}" x2="42" y2="${wallBot}" stroke="#94a3b8" stroke-width="1.5"/>
+        <line x1="36" y1="${wallTop}" x2="48" y2="${wallTop}" stroke="#94a3b8" stroke-width="1.5"/>
+        <line x1="36" y1="${wallBot}" x2="48" y2="${wallBot}" stroke="#94a3b8" stroke-width="1.5"/>
+        <text x="34" y="${wallTop + wallH / 2 + 4}" fill="#e2e8f0" font-size="11" font-weight="700" text-anchor="end">t=${t.toFixed(1)}</text>
+        <text x="${wallX + wallW + 10}" y="${flawTopY + flawHpx / 2 - 3}" fill="${flawColor}" font-size="11" font-weight="800">h = ${h.toFixed(2)} mm</text>
+        <text x="${wallX + wallW + 10}" y="${flawTopY + flawHpx / 2 + 11}" fill="#94a3b8" font-size="10" font-weight="600">S_min = ${S.toFixed(2)} mm</text>
+      `;
+    }
+
+    // -------------------------------------------------------------------------
+    // 4. TAB 2: VALIDATION BLOCK SKETCH GENERATOR (6-DEFECT ONE-SIDE ACCESS &
+    //           USER-CUSTOMIZABLE GROOVE, SPACING, AND SUBSURFACE DEPTHS)
+    // -------------------------------------------------------------------------
+    let cadAccessMode = 'one-side'; // 'one-side' (6 defects) or 'two-side' (3 defects)
+    let cadGrooveSym = 'sym';       // 'sym' or 'asym'
+
+    let cadDefectsOneSide = [
+      { id: 'D1', active: true, type: 'OD',  side: 'near', subDepth: 8.0,  spacingAfter: 45 },
+      { id: 'D2', active: true, type: 'OD',  side: 'far',  subDepth: 8.0,  spacingAfter: 45 },
+      { id: 'D3', active: true, type: 'SUB', side: 'near', subDepth: 8.0,  spacingAfter: 45 },
+      { id: 'D4', active: true, type: 'SUB', side: 'far',  subDepth: 13.0, spacingAfter: 45 },
+      { id: 'D5', active: true, type: 'ID',  side: 'near', subDepth: 8.0,  spacingAfter: 45 },
+      { id: 'D6', active: true, type: 'ID',  side: 'far',  subDepth: 8.0,  spacingAfter: 0  }
+    ];
+
+    let cadDefectsTwoSide = [
+      { id: 'D1', active: true, type: 'OD',  side: 'near',   subDepth: 10.0, spacingAfter: 60 },
+      { id: 'D2', active: true, type: 'SUB', side: 'center', subDepth: 10.5, spacingAfter: 60 },
+      { id: 'D3', active: true, type: 'ID',  side: 'far',    subDepth: 10.0, spacingAfter: 0  }
+    ];
+
+    function getActiveDefectArray() {
+      return cadAccessMode === 'one-side' ? cadDefectsOneSide : cadDefectsTwoSide;
+    }
+
+    function setCADAccessMode(mode) {
+      cadAccessMode = mode;
+      const btnOne = document.getElementById('cad-access-one');
+      const btnTwo = document.getElementById('cad-access-two');
+      if (mode === 'one-side') {
+        btnOne.classList.add('active');
+        btnOne.classList.remove('bg-white', 'text-slate-800');
+        btnTwo.classList.remove('active');
+        btnTwo.classList.add('bg-white', 'text-slate-800');
+        document.getElementById('meta-block-id').value = 'VAL-BLK-1S-01';
+      } else {
+        btnTwo.classList.add('active');
+        btnTwo.classList.remove('bg-white', 'text-slate-800');
+        btnOne.classList.remove('active');
+        btnOne.classList.add('bg-white', 'text-slate-800');
+        document.getElementById('meta-block-id').value = 'VAL-BLK-2S-01';
+      }
+      renderDefectControls();
+      updateCADDrawing();
+    }
+
+    function setGrooveSymmetry(symMode) {
+      cadGrooveSym = symMode;
+      const btnSym = document.getElementById('grv-sym-btn');
+      const btnAsym = document.getElementById('grv-asym-btn');
+      const symWrap = document.getElementById('grv-sym-angles');
+      const asymWrap = document.getElementById('grv-asym-angles');
+
+      if (symMode === 'sym') {
+        btnSym.classList.add('active');
+        btnSym.classList.remove('bg-white', 'text-slate-800');
+        btnAsym.classList.remove('active');
+        btnAsym.classList.add('bg-white', 'text-slate-800');
+        symWrap.classList.remove('hidden');
+        asymWrap.classList.add('hidden');
+      } else {
+        btnAsym.classList.add('active');
+        btnAsym.classList.remove('bg-white', 'text-slate-800');
+        btnSym.classList.remove('active');
+        btnSym.classList.add('bg-white', 'text-slate-800');
+        asymWrap.classList.remove('hidden');
+        symWrap.classList.add('hidden');
+      }
+      updateCADDrawing();
+    }
+
+    function togglePipeODInput() {
+      const geom = document.getElementById('cad-geom').value;
+      const odWrap = document.getElementById('cad-od-wrap');
+      if (geom === 'pipe') odWrap.classList.remove('hidden');
+      else odWrap.classList.add('hidden');
+    }
+
+    function setCADScale(pct) {
+      document.getElementById('cad-scale').value = pct;
+      updateCADDrawing();
+    }
+
+    function applyUniformSpacings() {
+      const sp = Math.max(5, parseFloat(document.getElementById('uniform-spacing-val').value) || 45);
+      const list = getActiveDefectArray();
+      for (let i = 0; i < list.length - 1; i++) {
+        list[i].spacingAfter = sp;
+      }
+      renderDefectControls();
+      updateCADDrawing();
+    }
+
+    function updateDefectField(idx, field, value) {
+      const list = getActiveDefectArray();
+      if (!list[idx]) return;
+      if (field === 'active') list[idx].active = Boolean(value);
+      else if (field === 'type') list[idx].type = value;
+      else if (field === 'side') list[idx].side = value;
+      else if (field === 'subDepth') list[idx].subDepth = Math.max(0.5, parseFloat(value) || 0.5);
+      else if (field === 'spacingAfter') list[idx].spacingAfter = Math.max(0, parseFloat(value) || 0);
+
+      if (field === 'type') renderDefectControls();
+      updateCADDrawing();
+    }
+
+    function renderDefectControls() {
+      const container = document.getElementById('cad-defects-list');
+      const list = getActiveDefectArray();
+      const t = Math.max(6, parseFloat(document.getElementById('cad-t').value) || 25.4);
+      const code = document.getElementById('cad-code').value;
+      const scalePct = parseInt(document.getElementById('cad-scale').value, 10) || 100;
+      const sizes = computeValidationFlawSizes(code, t, scalePct / 100);
+
+      container.innerHTML = list.map((d, idx) => {
+        const isLast = idx === list.length - 1;
+        const nextId = !isLast ? list[idx + 1].id : '';
+        const isSub = d.type === 'SUB';
+        const subH = sizes.subH;
+        const sOD = d.subDepth;
+        const sID = t - (d.subDepth + subH);
+        const minLig = Math.min(sOD, sID);
+        const minReqLig = 0.5 * subH;
+        const subOk = sID > 0 && minLig > minReqLig;
+
+        const badgeColor = d.type === 'OD'
+          ? 'bg-red-100 text-red-800 border-red-300'
+          : d.type === 'ID'
+            ? 'bg-blue-100 text-blue-800 border-blue-300'
+            : 'bg-emerald-100 text-emerald-800 border-emerald-300';
+
+        return `
+          <div class="p-2.5 rounded-xl border ${d.active ? 'border-slate-300 bg-white' : 'border-slate-200 bg-slate-100 opacity-65'} space-y-2">
+            <div class="flex items-center justify-between gap-2">
+              <label class="flex items-center gap-2 cursor-pointer">
+                <input type="checkbox" ${d.active ? 'checked' : ''} onchange="updateDefectField(${idx}, 'active', this.checked)"
+                  class="w-4 h-4 accent-blue-600 rounded" />
+                <span class="mono-num text-xs font-black text-slate-900">${d.id}</span>
+                <span class="px-2 py-0.5 rounded text-[10px] font-extrabold border ${badgeColor}">${d.type}</span>
+              </label>
+              <span class="mono-num text-[10px] font-bold text-slate-500">
+                h=${(isSub ? sizes.subH : sizes.surfH).toFixed(2)} | l=${(isSub ? sizes.subL : sizes.surfL).toFixed(1)} mm
+              </span>
+            </div>
+
+            <div class="grid grid-cols-2 sm:grid-cols-3 gap-2">
+              <div>
+                <label class="block text-[10px] font-bold text-slate-500 mb-0.5">Flaw Type</label>
+                <select onchange="updateDefectField(${idx}, 'type', this.value)"
+                  class="w-full rounded-lg border border-slate-300 px-2 py-1 text-[11px] font-bold bg-slate-50">
+                  <option value="OD" ${d.type === 'OD' ? 'selected' : ''}>OD Surface</option>
+                  <option value="SUB" ${d.type === 'SUB' ? 'selected' : ''}>Sub-Surface</option>
+                  <option value="ID" ${d.type === 'ID' ? 'selected' : ''}>ID Surface</option>
+                </select>
+              </div>
+
+              <div>
+                <label class="block text-[10px] font-bold text-slate-500 mb-0.5">Groove Side</label>
+                <select onchange="updateDefectField(${idx}, 'side', this.value)"
+                  class="w-full rounded-lg border border-slate-300 px-2 py-1 text-[11px] font-bold bg-slate-50">
+                  <option value="near" ${d.side === 'near' ? 'selected' : ''}>Near (Scan Side)</option>
+                  <option value="center" ${d.side === 'center' ? 'selected' : ''}>Weld Centerline</option>
+                  <option value="far" ${d.side === 'far' ? 'selected' : ''}>Far (Opposite)</option>
+                </select>
+              </div>
+
+              ${!isLast ? `
+                <div>
+                  <label class="block text-[10px] font-bold text-slate-500 mb-0.5">Spacing S<sub>${d.id.slice(1)}${nextId.slice(1)}</sub> (mm)</label>
+                  <input type="number" value="${d.spacingAfter}" step="1" min="0" oninput="updateDefectField(${idx}, 'spacingAfter', this.value)"
+                    class="mono-num w-full rounded-lg border border-slate-300 px-2 py-1 text-[11px] font-bold bg-slate-50" />
+                </div>
+              ` : `
+                <div class="flex items-end">
+                  <span class="text-[10px] font-semibold text-slate-400 pb-1.5">Followed by M<sub>R</sub></span>
+                </div>
+              `}
+            </div>
+
+            ${isSub ? `
+              <div class="pt-1.5 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2">
+                <div class="flex items-center gap-2">
+                  <label class="text-[10px] font-extrabold text-emerald-900">Depth from OD Z<sub>${d.id.slice(1)}</sub> (mm):</label>
+                  <input type="number" value="${d.subDepth}" step="0.5" min="0.5" max="${Math.max(1, t - 1)}"
+                    oninput="updateDefectField(${idx}, 'subDepth', this.value)"
+                    class="mono-num w-20 rounded-lg border border-emerald-400 px-2 py-1 text-xs font-extrabold bg-emerald-50/60 text-emerald-950" />
+                </div>
+                <span class="mono-num text-[10px] font-bold px-2 py-0.5 rounded ${subOk ? 'bg-emerald-100 text-emerald-800' : 'bg-red-100 text-red-800'}">
+                  ${subOk ? `Lig OK (S_min=${minLig.toFixed(1)} > ${minReqLig.toFixed(1)})` : `Proximity Alert! Safe Z: ${(minReqLig + 0.2).toFixed(1)}–${Math.max(1, t - subH - minReqLig - 0.2).toFixed(1)} mm`}
+                </span>
+              </div>
+            ` : ''}
+          </div>
+        `;
+      }).join('');
+    }
+
+    function autoFitCADBlock() {
+      const t = Math.max(6, parseFloat(document.getElementById('cad-t').value) || 25.4);
+      const geom = document.getElementById('cad-geom').value;
+      const od = parseFloat(document.getElementById('cad-od').value) || 273.1;
+      const code = document.getElementById('cad-code').value;
+      const scalePct = parseInt(document.getElementById('cad-scale').value, 10) || 100;
+      const sizes = computeValidationFlawSizes(code, t, scalePct / 100);
+      const marginL = Math.max(10, parseFloat(document.getElementById('cad-margin-l').value) || 50);
+      const marginR = Math.max(10, parseFloat(document.getElementById('cad-margin-r').value) || 50);
+
+      const list = getActiveDefectArray().filter(d => d.active);
+      let reqL = marginL + marginR;
+      list.forEach((d, idx) => {
+        const len = d.type === 'SUB' ? sizes.subL : sizes.surfL;
+        reqL += len;
+        if (idx < list.length - 1) reqL += d.spacingAfter;
+      });
+
+      const finalL = Math.max(150, Math.ceil(reqL / 10) * 10);
+      const skip = t * Math.tan((65 * Math.PI) / 180);
+      const minW = Math.max(220, Math.round((2 * skip + 100) / 10) * 10);
+
+      document.getElementById('cad-L').value = finalL;
+      document.getElementById('cad-W').value = geom === 'pipe' ? Math.min(Math.round(Math.PI * od), minW) : minW;
+      updateCADDrawing();
+    }
+
+    function computeValidationFlawSizes(code, t, scaleFrac) {
+      let surfH = 0, surfL = 0, subTotalH = 0, subL = 0, aspectNote = '';
+
+      if (code === 'b31') {
+        const clampedT = Math.min(300, Math.max(6, t));
+        if (clampedT < 25) {
+          surfH = Math.min(1.5, 0.1 * clampedT);
+          surfL = surfH / 0.25;
+          subTotalH = Math.min(3.0, 0.286 * clampedT);
+          subL = subTotalH / 0.50;
+          aspectNote = 'B31.1 <25mm (h/l=0.25 Surf, 0.50 Sub)';
+        } else {
+          let surfHT = 0.055;
+          let subHT = 0.156;
+          if (clampedT >= 100) {
+            surfHT = 0.033;
+            subHT = 0.080;
+          } else if (clampedT > 65) {
+            surfHT = 0.055 + ((0.033 - 0.055) * (clampedT - 65)) / 35;
+            subHT = 0.156 + ((0.080 - 0.156) * (clampedT - 65)) / 35;
+          }
+          surfH = surfHT * clampedT;
+          surfL = surfH / 0.25;
+          subTotalH = subHT * clampedT;
+          subL = subTotalH / 0.50;
+          aspectNote = 'ASME B31.1/B31.3 (h/l=0.25 Surf, 0.50 Sub)';
+        }
+      } else {
+        const clampedT = Math.max(6, t);
+        let surfA = 0, subA = 0;
+        if (clampedT <= 13) {
+          surfA = interpDiv2T78(clampedT, true);
+          subA = interpDiv2T78(clampedT, false);
+          surfL = 6.4;
+          subL = 6.4;
+          aspectNote = 'Sec. VIII Div. 2 Table 7.8';
+        } else if (clampedT < 25) {
+          surfA = 0.087 * clampedT;
+          subA = 0.143 * clampedT;
+          surfL = 6.4;
+          subL = 6.4;
+          aspectNote = 'Sec. VIII Div. 2 Table 7.9';
+        } else {
+          let surfAT = 0.055, subAT = 0.078;
+          if (clampedT >= 400) {
+            surfA = 10.1;
+            subA = 11.6;
+          } else if (clampedT > 300) {
+            surfA = 9.9 + ((10.1 - 9.9) * (clampedT - 300)) / 100;
+            subA = 12.0 + ((11.6 - 12.0) * (clampedT - 300)) / 100;
+          } else if (clampedT >= 100) {
+            surfAT = 0.033;
+            subAT = 0.040;
+            surfA = surfAT * clampedT;
+            subA = subAT * clampedT;
+          } else if (clampedT > 64) {
+            surfAT = 0.055 + ((0.033 - 0.055) * (clampedT - 64)) / 36;
+            subAT = 0.078 + ((0.040 - 0.078) * (clampedT - 64)) / 36;
+            surfA = surfAT * clampedT;
+            subA = subAT * clampedT;
+          } else {
+            surfA = surfAT * clampedT;
+            subA = subAT * clampedT;
+          }
+          surfL = surfA / 0.25;
+          subL = subA / 0.25;
+          aspectNote = 'Sec. VIII Div. 2 Table 7.10 (a/l=0.25)';
+        }
+        surfH = surfA;
+        subTotalH = 2 * subA;
+      }
+
+      return {
+        surfH: surfH * scaleFrac,
+        surfL: surfL * scaleFrac,
+        subH: subTotalH * scaleFrac,
+        subL: subL * scaleFrac,
+        aspectNote
+      };
+    }
+
+    function computeGrooveGeometry(t) {
+      const gap = Math.max(0, parseFloat(document.getElementById('grv-gap').value) || 0);
+      const rootH = Math.max(0, parseFloat(document.getElementById('grv-root-h').value) || 0);
+      const hpH = Math.max(0, parseFloat(document.getElementById('grv-hp-h').value) || 0);
+      const capH = Math.max(0, parseFloat(document.getElementById('grv-cap-h').value) || 0);
+      const idPen = Math.max(0, parseFloat(document.getElementById('grv-id-pen').value) || 0);
+
+      let hpAngL = 37.5, hpAngR = 37.5, fillAngL = 20.0, fillAngR = 20.0;
+      if (cadGrooveSym === 'sym') {
+        hpAngL = hpAngR = Math.max(0, Math.min(75, parseFloat(document.getElementById('grv-hp-ang-sym').value) || 0));
+        fillAngL = fillAngR = Math.max(0, Math.min(75, parseFloat(document.getElementById('grv-fill-ang-sym').value) || 0));
+      } else {
+        hpAngL = Math.max(0, Math.min(75, parseFloat(document.getElementById('grv-hp-ang-l').value) || 0));
+        hpAngR = Math.max(0, Math.min(75, parseFloat(document.getElementById('grv-hp-ang-r').value) || 0));
+        fillAngL = Math.max(0, Math.min(75, parseFloat(document.getElementById('grv-fill-ang-l').value) || 0));
+        fillAngR = Math.max(0, Math.min(75, parseFloat(document.getElementById('grv-fill-ang-r').value) || 0));
+      }
+
+      const warnEl = document.getElementById('grv-warn-banner');
+      let effRootH = rootH;
+      let effHpH = hpH;
+      if (rootH + hpH >= t) {
+        warnEl.classList.remove('hidden');
+        warnEl.textContent = `Warning: Root Height (${rootH.toFixed(1)} mm) + Hot Pass Height (${hpH.toFixed(1)} mm) exceeds or equals Wall Thickness T (${t.toFixed(1)} mm). Fill Height clamped to 0 mm.`;
+        if (rootH >= t) {
+          effRootH = t;
+          effHpH = 0;
+        } else {
+          effHpH = Math.max(0, t - rootH);
+        }
+      } else {
+        warnEl.classList.add('hidden');
+      }
+
+      const fillH = Math.max(0, t - effRootH - effHpH);
+      const deg2rad = Math.PI / 180;
+
+      // Half-widths measured from weld centerline (0)
+      const xRootL = gap / 2;
+      const xRootR = gap / 2;
+
+      const xHpTopL = xRootL + effHpH * Math.tan(hpAngL * deg2rad);
+      const xHpTopR = xRootR + effHpH * Math.tan(hpAngR * deg2rad);
+
+      const xOdTopL = xHpTopL + fillH * Math.tan(fillAngL * deg2rad);
+      const xOdTopR = xHpTopR + fillH * Math.tan(fillAngR * deg2rad);
+
+      const wOD = xOdTopL + xOdTopR;
+
+      document.getElementById('grv-res-fillh').textContent = `${fillH.toFixed(1)} mm`;
+      document.getElementById('grv-res-wod').textContent = `${wOD.toFixed(1)} mm`;
+      document.getElementById('grv-res-inc').textContent = `${(hpAngL + hpAngR).toFixed(1)}° / ${(fillAngL + fillAngR).toFixed(1)}°`;
+
+      return {
+        gap, rootH: effRootH, hpH: effHpH, fillH, capH, idPen,
+        hpAngL, hpAngR, fillAngL, fillAngR,
+        xRootL, xRootR, xHpTopL, xHpTopR, xOdTopL, xOdTopR, wOD
+      };
+    }
+
+    function updateCADDrawing() {
+      const code = document.getElementById('cad-code').value;
+      const geom = document.getElementById('cad-geom').value;
+      const od = Math.max(50, parseFloat(document.getElementById('cad-od').value) || 273.1);
+      const t = Math.max(6, parseFloat(document.getElementById('cad-t').value) || 25.4);
+      const L = Math.max(100, parseFloat(document.getElementById('cad-L').value) || 450);
+      const W = Math.max(100, parseFloat(document.getElementById('cad-W').value) || 250);
+      const scalePct = parseInt(document.getElementById('cad-scale').value, 10) || 100;
+      document.getElementById('cad-scale-label').textContent = `${scalePct}%`;
+
+      const marginL = Math.max(0, parseFloat(document.getElementById('cad-margin-l').value) || 0);
+      const marginR = Math.max(0, parseFloat(document.getElementById('cad-margin-r').value) || 0);
+
+      const blockId = document.getElementById('meta-block-id').value || 'VAL-BLK-1S-01';
+      const dwgNo = document.getElementById('meta-dwg-no').value || 'PAUT-VB-2026-001';
+      const matSpec = document.getElementById('meta-mat').value || 'SA-106 Gr.B';
+      const prepBy = document.getElementById('meta-prep-by').value || 'Jigarbhai Mehta — PCN Level 3';
+
+      const sizes = computeValidationFlawSizes(code, t, scalePct / 100);
+      const grv = computeGrooveGeometry(t);
+
+      // Compute exact axial coordinates for all active defects
+      const rawList = getActiveDefectArray();
+      let cursorX = marginL;
+      const placedDefects = [];
+
+      rawList.forEach((d, idx) => {
+        const isSub = d.type === 'SUB';
+        const h = isSub ? sizes.subH : sizes.surfH;
+        const len = isSub ? sizes.subL : sizes.surfL;
+
+        // Clamp subsurface depth within wall thickness for plotting
+        const zTop = isSub ? Math.max(0.5, Math.min(t - h - 0.5, d.subDepth)) : (d.type === 'OD' ? 0 : t - h);
+        const sOD = zTop;
+        const sID = Math.max(0, t - (zTop + h));
+        const minLig = Math.min(sOD, sID);
+        const ligOk = isSub ? (sID > 0 && minLig > 0.5 * h) : true;
+
+        if (d.active) {
+          const xStart = cursorX;
+          const xCenter = xStart + len / 2;
+          const xEnd = xStart + len;
+          placedDefects.push({
+            ...d,
+            h,
+            len,
+            xStart,
+            xCenter,
+            xEnd,
+            zTop,
+            sOD,
+            sID,
+            minLig,
+            ligOk
+          });
+          cursorX = xEnd + (idx < rawList.length - 1 ? d.spacingAfter : 0);
+        }
+      });
+
+      const minReqL = cursorX + marginR;
+      const fitBanner = document.getElementById('cad-fit-banner');
+      if (L < minReqL) {
+        fitBanner.className = 'p-2.5 rounded-xl text-xs font-bold border bg-red-50 border-red-300 text-red-800';
+        fitBanner.textContent = `Length Alert: Block Length L = ${L.toFixed(0)} mm is shorter than Minimum Required Length L_min = ${minReqL.toFixed(1)} mm. Click "Auto-Fit Block Size" above.`;
+      } else {
+        fitBanner.className = 'p-2.5 rounded-xl text-xs font-bold border bg-emerald-50 border-emerald-300 text-emerald-800';
+        fitBanner.textContent = `Block Length Fit OK: L = ${L.toFixed(0)} mm ≥ Required L_min = ${minReqL.toFixed(1)} mm (${placedDefects.length} active defects).`;
+      }
+
+      // -----------------------------------------------------------------------
+      // BUILD 4-PANEL CAD DRAWING SVG (1240 x 960)
+      // -----------------------------------------------------------------------
+      const svg = document.getElementById('cad-drawing-svg');
+
+      // Panel A: Plan View (Top OD Surface) -> x=75..735, y=72..272
+      const pvX = 75, pvY = 76, pvW = 660, pvH = 192;
+      const pvMidY = pvY + pvH / 2;
+      const scaleL = pvW / Math.max(L, minReqL, 100);
+      const mapX = (mm) => pvX + mm * scaleL;
+
+      // Scale groove widths visually onto Plan View
+      const pvScaleW = Math.min(3.2, (pvH * 0.45) / Math.max(grv.wOD, 15));
+      const pvTopL = grv.xOdTopL * pvScaleW;
+      const pvTopR = grv.xOdTopR * pvScaleW;
+      const pvRootL = grv.xRootL * pvScaleW;
+      const pvRootR = grv.xRootR * pvScaleW;
+
+      // Plan View Defects & Dimension Chain
+      let planFlawsSVG = '';
+      let planDimsSVG = '';
+      const dimY = pvY + pvH + 22;
+
+      // Left margin dimension
+      if (placedDefects.length > 0) {
+        const firstX = mapX(placedDefects[0].xStart);
+        planDimsSVG += `
+          <line x1="${pvX}" y1="${dimY}" x2="${firstX}" y2="${dimY}" stroke="#0f172a" stroke-width="1.1" marker-start="url(#cadArrowStart)" marker-end="url(#cadArrowEnd)"/>
+          <line x1="${pvX}" y1="${pvY + pvH + 4}" x2="${pvX}" y2="${dimY + 6}" stroke="#0f172a" stroke-width="0.9"/>
+          <line x1="${firstX}" y1="${pvY + pvH + 4}" x2="${firstX}" y2="${dimY + 6}" stroke="#0f172a" stroke-width="0.9"/>
+          <text x="${(pvX + firstX) / 2}" y="${dimY - 4}" fill="#0f172a" font-size="9" font-weight="800" text-anchor="middle">M_L=${marginL.toFixed(0)}</text>
+        `;
+      }
+
+      placedDefects.forEach((d, i) => {
+        const cx = mapX(d.xCenter);
+        const lenPx = Math.max(12, d.len * scaleL);
+        const x1 = cx - lenPx / 2;
+        const x2 = cx + lenPx / 2;
+
+        // Lateral Y position on Plan View: Near = Top half (Scan Side), Center = CL, Far = Bottom half
+        let yPos = pvMidY;
+        if (d.side === 'near') {
+          yPos = d.type === 'OD' ? pvMidY - pvTopL : pvMidY - Math.max(6, pvRootL + (pvTopL - pvRootL) * 0.45);
+        } else if (d.side === 'far') {
+          yPos = d.type === 'OD' ? pvMidY + pvTopR : pvMidY + Math.max(6, pvRootR + (pvTopR - pvRootR) * 0.45);
+        }
+
+        const color = d.type === 'OD' ? '#dc2626' : d.type === 'ID' ? '#1d4ed8' : '#059669';
+        const dash = d.type === 'OD' ? '' : 'stroke-dasharray="4 2"';
+        const fillOp = d.type === 'OD' ? '0.9' : '0.35';
+
+        // Alternating top/bottom callout labels so 6 defects never collide
+        const labelTop = i % 2 === 0;
+        const calloutY = labelTop ? pvY + 18 : pvY + pvH - 10;
+        const leaderEndY = labelTop ? pvY + 22 : pvY + pvH - 22;
+
+        planFlawsSVG += `
+          <rect x="${x1}" y="${yPos - 3}" width="${lenPx}" height="6" fill="${color}" fill-opacity="${fillOp}" stroke="${color}" stroke-width="1.3" ${dash}/>
+          <line x1="${cx}" y1="${labelTop ? yPos - 4 : yPos + 4}" x2="${cx}" y2="${leaderEndY}" stroke="${color}" stroke-width="1"/>
+          <text x="${cx}" y="${calloutY}" fill="${color}" font-size="9.5" font-weight="800" text-anchor="middle">${d.id} (${d.type}-${d.side.toUpperCase()})</text>
+        `;
+
+        // Spacing to next defect
+        if (i < placedDefects.length - 1) {
+          const nextX1 = mapX(placedDefects[i + 1].xStart);
+          planDimsSVG += `
+            <line x1="${x2}" y1="${dimY}" x2="${nextX1}" y2="${dimY}" stroke="#0f172a" stroke-width="1.1" marker-start="url(#cadArrowStart)" marker-end="url(#cadArrowEnd)"/>
+            <line x1="${x2}" y1="${pvY + pvH + 4}" x2="${x2}" y2="${dimY + 6}" stroke="#0f172a" stroke-width="0.9"/>
+            <line x1="${nextX1}" y1="${pvY + pvH + 4}" x2="${nextX1}" y2="${dimY + 6}" stroke="#0f172a" stroke-width="0.9"/>
+            <text x="${(x2 + nextX1) / 2}" y="${dimY - 4}" fill="#0f172a" font-size="9" font-weight="800" text-anchor="middle">S=${d.spacingAfter.toFixed(0)}</text>
+          `;
+        } else {
+          // Right margin dimension
+          const endBlockX = pvX + pvW;
+          planDimsSVG += `
+            <line x1="${x2}" y1="${dimY}" x2="${endBlockX}" y2="${dimY}" stroke="#0f172a" stroke-width="1.1" marker-start="url(#cadArrowStart)" marker-end="url(#cadArrowEnd)"/>
+            <line x1="${x2}" y1="${pvY + pvH + 4}" x2="${x2}" y2="${dimY + 6}" stroke="#0f172a" stroke-width="0.9"/>
+            <line x1="${endBlockX}" y1="${pvY + pvH + 4}" x2="${endBlockX}" y2="${dimY + 6}" stroke="#0f172a" stroke-width="0.9"/>
+            <text x="${(x2 + endBlockX) / 2}" y="${dimY - 4}" fill="#0f172a" font-size="9" font-weight="800" text-anchor="middle">M_R=${marginR.toFixed(0)}</text>
+          `;
+        }
+      });
+
+      // Overall Length L Dimension Line
+      const totDimY = dimY + 22;
+      planDimsSVG += `
+        <line x1="${pvX}" y1="${totDimY}" x2="${pvX + pvW}" y2="${totDimY}" stroke="#0f172a" stroke-width="1.3" marker-start="url(#cadArrowStart)" marker-end="url(#cadArrowEnd)"/>
+        <text x="${pvX + pvW / 2}" y="${totDimY - 4}" fill="#0f172a" font-size="10" font-weight="800" text-anchor="middle">OVERALL BLOCK LENGTH L = ${L.toFixed(0)} mm (MIN REQUIRED L_min = ${minReqL.toFixed(1)} mm)</text>
+      `;
+
+      // -----------------------------------------------------------------------
+      // PANEL B: LONGITUDINAL SECTION ELEVATION -> x=75..735, y=365..505
+      // -----------------------------------------------------------------------
+      const evX = 75, evY = 368, evW = 660, evH = 136;
+      const scaleT = evH / t;
+      let elevFlawsSVG = '';
+
+      placedDefects.forEach((d, i) => {
+        const cx = mapX(d.xCenter);
+        const lenPx = Math.max(12, d.len * scaleL);
+        const hPx = Math.max(10, Math.min(evH * 0.42, d.h * scaleT));
+        const yTopPx = evY + Math.min(evH - hPx, Math.max(0, d.zTop * scaleT));
+
+        const color = d.type === 'OD' ? '#dc2626' : d.type === 'ID' ? '#1d4ed8' : '#059669';
+
+        if (d.type === 'SUB') {
+          elevFlawsSVG += `
+            <ellipse cx="${cx}" cy="${yTopPx + hPx / 2}" rx="${lenPx / 2}" ry="${hPx / 2}" fill="${color}" fill-opacity="0.88" stroke="#064e3b" stroke-width="1.3"/>
+            <line x1="${cx}" y1="${evY}" x2="${cx}" y2="${yTopPx}" stroke="#047857" stroke-width="1.2" stroke-dasharray="3 2"/>
+            <text x="${cx + 5}" y="${(evY + yTopPx) / 2 + 3}" fill="#065f46" font-size="9" font-weight="800">Z=${d.sOD.toFixed(1)}</text>
+            <text x="${cx}" y="${yTopPx + hPx + 11}" fill="#065f46" font-size="9" font-weight="800" text-anchor="middle">${d.id}: h=${d.h.toFixed(2)}</text>
+          `;
+        } else if (d.type === 'OD') {
+          elevFlawsSVG += `
+            <rect x="${cx - lenPx / 2}" y="${evY}" width="${lenPx}" height="${hPx}" fill="${color}" fill-opacity="0.88" stroke="#7f1d1d" stroke-width="1.2"/>
+            <text x="${cx}" y="${evY + hPx + 12}" fill="#991b1b" font-size="9" font-weight="800" text-anchor="middle">${d.id}: h=${d.h.toFixed(2)}</text>
+          `;
+        } else {
+          elevFlawsSVG += `
+            <rect x="${cx - lenPx / 2}" y="${evY + evH - hPx}" width="${lenPx}" height="${hPx}" fill="${color}" fill-opacity="0.88" stroke="#1e3a8a" stroke-width="1.2"/>
+            <text x="${cx}" y="${evY + evH - hPx - 5}" fill="#1e3a8a" font-size="9" font-weight="800" text-anchor="middle">${d.id}: h=${d.h.toFixed(2)}</text>
+          `;
+        }
+      });
+
+      // -----------------------------------------------------------------------
+      // PANEL C: TRANSVERSE WELD GROOVE DETAIL -> x=765..1215, y=62..545
+      // -----------------------------------------------------------------------
+      const vcX = 765, vcY = 62, vcW = 450, vcH = 483;
+      const vcCx = vcX + vcW / 2;
+      const gTopY = 148, gH = 195, gBotY = gTopY + gH;
+      const gScaleY = gH / t;
+      const gScaleX = Math.min(7.5, Math.max(3.2, (vcW - 150) / Math.max(grv.wOD, 22)));
+
+      // Key Y coordinates (from OD top downward)
+      const yOd = gTopY;
+      const yFillBot = gTopY + grv.fillH * gScaleY;
+      const yHpBot = yFillBot + grv.hpH * gScaleY;
+      const yId = gBotY;
+
+      // Key X coordinates (Left = Near / Scan Side, Right = Far Side)
+      const xOdL = vcCx - grv.xOdTopL * gScaleX;
+      const xOdR = vcCx + grv.xOdTopR * gScaleX;
+      const xHpL = vcCx - grv.xHpTopL * gScaleX;
+      const xHpR = vcCx + grv.xHpTopR * gScaleX;
+      const xRtL = vcCx - grv.xRootL * gScaleX;
+      const xRtR = vcCx + grv.xRootR * gScaleX;
+
+      const capPeakPx = Math.min(22, grv.capH * gScaleY);
+      const idPenPx = Math.min(16, grv.idPen * gScaleY);
+
+      // Plot all active defects on Transverse Weld Cross-Section
+      let viewCFlawsSVG = '';
+      placedDefects.forEach((d, idx) => {
+        const yTopPx = yOd + d.zTop * gScaleY;
+        const hPx = Math.max(8, d.h * gScaleY);
+        const yBotPx = Math.min(yId, yTopPx + hPx);
+
+        // Interpolate groove bevel X at depth z
+        const getBevelX = (zDepth, isLeft) => {
+          const fromId = t - zDepth;
+          let halfW = grv.gap / 2;
+          if (fromId > grv.rootH) {
+            const hpDist = Math.min(grv.hpH, fromId - grv.rootH);
+            const fillDist = Math.max(0, fromId - grv.rootH - grv.hpH);
+            const hpAng = isLeft ? grv.hpAngL : grv.hpAngR;
+            const fillAng = isLeft ? grv.fillAngL : grv.fillAngR;
+            halfW += hpDist * Math.tan((hpAng * Math.PI) / 180) + fillDist * Math.tan((fillAng * Math.PI) / 180);
+          }
+          return isLeft ? (vcCx - halfW * gScaleX) : (vcCx + halfW * gScaleX);
+        };
+
+        if (d.type === 'OD') {
+          const isLeft = d.side !== 'far';
+          const xTop = isLeft ? xOdL : xOdR;
+          const xBot = getBevelX(d.h, isLeft);
+          const color = '#dc2626';
+          viewCFlawsSVG += `
+            <line x1="${xTop}" y1="${yOd}" x2="${xBot}" y2="${yOd + hPx}" stroke="${color}" stroke-width="4" stroke-linecap="round"/>
+            <text x="${isLeft ? xTop - 8 : xTop + 8}" y="${yOd + 14 + (idx % 2) * 12}" fill="#991b1b" font-size="9.5" font-weight="800" text-anchor="${isLeft ? 'end' : 'start'}">${d.id} (OD)</text>
+          `;
+        } else if (d.type === 'ID') {
+          const isLeft = d.side !== 'far';
+          const xBot = isLeft ? xRtL : xRtR;
+          const xTop = getBevelX(t - d.h, isLeft);
+          const color = '#1d4ed8';
+          viewCFlawsSVG += `
+            <line x1="${xBot}" y1="${yId}" x2="${xTop}" y2="${yId - hPx}" stroke="${color}" stroke-width="4" stroke-linecap="round"/>
+            <text x="${isLeft ? xBot - 10 : xBot + 10}" y="${yId - 6 - (idx % 2) * 11}" fill="#1e3a8a" font-size="9.5" font-weight="800" text-anchor="${isLeft ? 'end' : 'start'}">${d.id} (ID)</text>
+          `;
+        } else {
+          // Subsurface defect on Near, Center, or Far bevel/weld zone
+          let xCenterSub = vcCx;
+          if (d.side === 'near') xCenterSub = getBevelX(d.zTop + d.h / 2, true) + 4;
+          else if (d.side === 'far') xCenterSub = getBevelX(d.zTop + d.h / 2, false) - 4;
+          viewCFlawsSVG += `
+            <ellipse cx="${xCenterSub}" cy="${(yTopPx + yBotPx) / 2}" rx="5" ry="${Math.max(5, hPx / 2)}" fill="#059669" stroke="#064e3b" stroke-width="1.4"/>
+            <text x="${d.side === 'near' ? xCenterSub - 9 : xCenterSub + 9}" y="${(yTopPx + yBotPx) / 2 + 3}" fill="#065f46" font-size="9.5" font-weight="800" text-anchor="${d.side === 'near' ? 'end' : 'start'}">${d.id} (Z=${d.sOD.toFixed(1)})</text>
+          `;
+        }
+      });
+
+      // Pipe curvature badge/arc in View C if Pipe selected
+      const pipeNoteC = geom === 'pipe'
+        ? `<text x="${vcCx}" y="${vcY + vcH - 12}" fill="#1e3a8a" font-size="10" font-weight="800" text-anchor="middle">CURVED PIPE SHELL: OD = ${od.toFixed(1)} mm (R = ${(od / 2).toFixed(1)} mm)</text>`
+        : `<text x="${vcCx}" y="${vcY + vcH - 12}" fill="#475569" font-size="10" font-weight="700" text-anchor="middle">FLAT PLATE BUTT WELDMENT (R = &infin;)</text>`;
+
+      // -----------------------------------------------------------------------
+      // BOTTOM TABLES: 6-DEFECT SCHEDULE & GROOVE SPEC + TITLE BLOCK
+      // -----------------------------------------------------------------------
+      let flawRowsSVG = '';
+      let rY = 618;
+      placedDefects.forEach((d, idx) => {
+        const bg = idx % 2 === 0 ? '#f8fafc' : '#ffffff';
+        const locTxt = d.type === 'OD' ? 'OD Surface' : d.type === 'ID' ? 'ID Root/Surf' : `Subsurface (Z=${d.sOD.toFixed(1)})`;
+        const sideTxt = d.side === 'near' ? 'Near (Scan)' : d.side === 'far' ? 'Far (Opp.)' : 'Centerline';
+        const ligTxt = d.type === 'SUB'
+          ? `S_OD=${d.sOD.toFixed(1)}, S_ID=${d.sID.toFixed(1)} (${d.ligOk ? 'OK' : 'WARN'})`
+          : `Surface (S=0.0 mm)`;
+        flawRowsSVG += `
+          <rect x="28" y="${rY}" width="725" height="24" fill="${bg}" stroke="#cbd5e1" stroke-width="0.9"/>
+          <text x="38" y="${rY + 16}" fill="#0f172a" font-size="9.5" font-weight="800">${d.id}</text>
+          <text x="85" y="${rY + 16}" fill="#0f172a" font-size="9.5" font-weight="600">${locTxt}</text>
+          <text x="208" y="${rY + 16}" fill="#0f172a" font-size="9.5" font-weight="600">${sideTxt}</text>
+          <text x="298" y="${rY + 16}" fill="#0f172a" font-size="9.5" font-weight="800">${d.h.toFixed(2)} mm</text>
+          <text x="372" y="${rY + 16}" fill="#0f172a" font-size="9.5" font-weight="800">${d.len.toFixed(2)} mm</text>
+          <text x="448" y="${rY + 16}" fill="#0f172a" font-size="9.5" font-weight="700">X=${d.xStart.toFixed(0)}–${d.xEnd.toFixed(0)}</text>
+          <text x="536" y="${rY + 16}" fill="#0f172a" font-size="9" font-weight="600">${ligTxt}</text>
+        `;
+        rY += 24;
+      });
+
+      svg.innerHTML = `
+        <defs>
+          <marker id="cadArrowStart" markerWidth="8" markerHeight="8" refX="0" refY="4" orient="auto">
+            <path d="M8,0 L0,4 L8,8 Z" fill="#0f172a"/>
+          </marker>
+          <marker id="cadArrowEnd" markerWidth="8" markerHeight="8" refX="8" refY="4" orient="auto">
+            <path d="M0,0 L8,4 L0,8 Z" fill="#0f172a"/>
+          </marker>
+          <pattern id="steelHatch" width="8" height="8" patternTransform="rotate(45 0 0)" patternUnits="userSpaceOnUse">
+            <line x1="0" y1="0" x2="0" y2="8" stroke="#cbd5e1" stroke-width="1.2"/>
+          </pattern>
+        </defs>
+
+        <!-- Outer CAD Border -->
+        <rect x="12" y="12" width="1216" height="936" fill="#ffffff" stroke="#0f172a" stroke-width="2.5"/>
+        <rect x="20" y="20" width="1200" height="920" fill="none" stroke="#0f172a" stroke-width="1"/>
+
+        <!-- Top Banner -->
+        <rect x="20" y="20" width="1200" height="32" fill="#0f172a"/>
+        <text x="34" y="40" fill="#ffffff" font-size="12" font-weight="800" letter-spacing="0.4">
+          PAUT / TOFD VALIDATION BLOCK FABRICATION DRAWING — ${blockId.toUpperCase()} (${cadAccessMode === 'one-side' ? 'ONE-SIDE ACCESS • 6 DEFECTS' : 'TWO-SIDE ACCESS • 3 DEFECTS'})
+        </text>
+        <text x="1206" y="40" fill="#93c5fd" font-size="10.5" font-weight="700" text-anchor="end">
+          GROOVE: ${cadGrooveSym === 'sym' ? 'SYMMETRICAL' : 'ASYMMETRICAL'} | UNITS: MM
+        </text>
+
+        <!-- =============================================================== -->
+        <!-- VIEW A: PLAN VIEW (TOP OD SCAN SURFACE)                         -->
+        <!-- =============================================================== -->
+        <text x="34" y="68" fill="#0f172a" font-size="11" font-weight="800">VIEW A — PLAN VIEW (TOP OD SURFACE &amp; AXIAL DEFECT LAYOUT)</text>
+
+        <rect x="${pvX}" y="${pvY}" width="${pvW}" height="${pvH}" fill="#f8fafc" stroke="#0f172a" stroke-width="2"/>
+
+        <!-- Scan Access Side Highlight Strip (Top = Near / Scan Side) -->
+        <rect x="${pvX + 1}" y="${pvY + 1}" width="${pvW - 2}" height="24" fill="#dbeafe" fill-opacity="0.75"/>
+        <text x="${pvX + 10}" y="${pvY + 16}" fill="#1e40af" font-size="9.5" font-weight="800">&#9660; SCAN ACCESS SIDE (NEAR SIDE)</text>
+        <text x="${pvX + pvW - 10}" y="${pvY + pvH - 8}" fill="#475569" font-size="9.5" font-weight="800" text-anchor="end">FAR SIDE (OPPOSITE) &#9650;</text>
+
+        <!-- Asymmetric / Symmetric OD Groove Top Edges & ID Root Edges -->
+        <rect x="${pvX}" y="${pvMidY - pvTopL}" width="${pvW}" height="${pvTopL + pvTopR}" fill="#e2e8f0" stroke="#475569" stroke-width="1.2"/>
+        <line x1="${pvX}" y1="${pvMidY - pvRootL}" x2="${pvX + pvW}" y2="${pvMidY - pvRootL}" stroke="#64748b" stroke-width="0.9" stroke-dasharray="4 3"/>
+        <line x1="${pvX}" y1="${pvMidY + pvRootR}" x2="${pvX + pvW}" y2="${pvMidY + pvRootR}" stroke="#64748b" stroke-width="0.9" stroke-dasharray="4 3"/>
+        <line x1="${pvX - 10}" y1="${pvMidY}" x2="${pvX + pvW + 10}" y2="${pvMidY}" stroke="#0f172a" stroke-width="1" stroke-dasharray="10 4 2 4"/>
+
+        <!-- Plan View Flaws & Dimension Chain -->
+        ${planFlawsSVG}
+        ${planDimsSVG}
+
+        <!-- Width W Dimension Line -->
+        <line x1="${pvX - 24}" y1="${pvY}" x2="${pvX - 24}" y2="${pvY + pvH}" stroke="#0f172a" stroke-width="1.2" marker-start="url(#cadArrowStart)" marker-end="url(#cadArrowEnd)"/>
+        <line x1="${pvX - 30}" y1="${pvY}" x2="${pvX - 4}" y2="${pvY}" stroke="#0f172a" stroke-width="1"/>
+        <line x1="${pvX - 30}" y1="${pvY + pvH}" x2="${pvX - 4}" y2="${pvY + pvH}" stroke="#0f172a" stroke-width="1"/>
+        <text x="${pvX - 30}" y="${pvY + pvH / 2}" fill="#0f172a" font-size="10" font-weight="800" text-anchor="middle" transform="rotate(-90 ${pvX - 30},${pvY + pvH / 2})">W = ${W.toFixed(0)} mm</text>
+
+        <!-- =============================================================== -->
+        <!-- VIEW B: LONGITUDINAL SECTION ELEVATION                          -->
+        <!-- =============================================================== -->
+        <text x="34" y="352" fill="#0f172a" font-size="11" font-weight="800">VIEW B — LONGITUDINAL ELEVATION (THROUGH-WALL HEIGHTS &amp; SUBSURFACE DEPTHS Z)</text>
+
+        <rect x="${evX}" y="${evY}" width="${evW}" height="${evH}" fill="url(#steelHatch)" stroke="#0f172a" stroke-width="2"/>
+        <rect x="${evX}" y="${evY}" width="${evW}" height="${evH}" fill="#ffffff" fill-opacity="0.68" stroke="#0f172a" stroke-width="2"/>
+        <text x="${evX + 6}" y="${evY - 5}" fill="#334155" font-size="9" font-weight="700">OD TOP SURFACE (Z = 0.0 mm)</text>
+        <text x="${evX + 6}" y="${evY + evH + 13}" fill="#334155" font-size="9" font-weight="700">ID BOTTOM SURFACE (Z = T = ${t.toFixed(1)} mm)</text>
+
+        ${elevFlawsSVG}
+
+        <!-- Thickness T Dimension -->
+        <line x1="${evX - 24}" y1="${evY}" x2="${evX - 24}" y2="${evY + evH}" stroke="#0f172a" stroke-width="1.2" marker-start="url(#cadArrowStart)" marker-end="url(#cadArrowEnd)"/>
+        <line x1="${evX - 30}" y1="${evY}" x2="${evX - 4}" y2="${evY}" stroke="#0f172a" stroke-width="1"/>
+        <line x1="${evX - 30}" y1="${evY + evH}" x2="${evX - 4}" y2="${evY + evH}" stroke="#0f172a" stroke-width="1"/>
+        <text x="${evX - 30}" y="${evY + evH / 2}" fill="#0f172a" font-size="10" font-weight="800" text-anchor="middle" transform="rotate(-90 ${evX - 30},${evY + evH / 2})">T = ${t.toFixed(1)} mm</text>
+
+        <!-- =============================================================== -->
+        <!-- VIEW C: TRANSVERSE COMPOUND WELD GROOVE & FLAW DETAIL           -->
+        <!-- =============================================================== -->
+        <rect x="${vcX}" y="${vcY}" width="${vcW}" height="${vcH}" fill="#ffffff" stroke="#0f172a" stroke-width="1.5"/>
+        <text x="${vcX + 12}" y="${vcY + 20}" fill="#0f172a" font-size="11" font-weight="800">VIEW C — CUSTOM WELD GROOVE &amp; FLAW SECTION</text>
+        <text x="${vcX + 12}" y="${vcY + 35}" fill="#475569" font-size="9.5" font-weight="700">
+          ${cadGrooveSym === 'sym' ? 'Symmetrical' : 'Asymmetrical'} Compound Bevel | Scan Access: Left (Near)
+        </text>
+
+        <!-- Scan Probe Icon on Left (Near Side) -->
+        <rect x="${vcX + 36}" y="${yOd - 24}" width="38" height="24" fill="#2563eb" stroke="#1e3a8a" stroke-width="1.4" rx="3"/>
+        <text x="${vcX + 55}" y="${yOd - 9}" fill="#ffffff" font-size="8.5" font-weight="800" text-anchor="middle">PAUT</text>
+        <line x1="${vcX + 64}" y1="${yOd}" x2="${vcCx + 12}" y2="${yId}" stroke="#3b82f6" stroke-width="1.2" stroke-dasharray="4 3"/>
+        <text x="${vcX + 24}" y="${yOd - 30}" fill="#1e40af" font-size="9" font-weight="800">NEAR (SCAN SIDE)</text>
+        <text x="${vcX + vcW - 24}" y="${yOd - 30}" fill="#475569" font-size="9" font-weight="800" text-anchor="end">FAR SIDE</text>
+
+        <!-- Left & Right Base Metal Polygons -->
+        <polygon points="${vcX + 24},${yOd} ${xOdL},${yOd} ${xHpL},${yFillBot} ${xRtL},${yHpBot} ${xRtL},${yId} ${vcX + 24},${yId}"
+          fill="url(#steelHatch)" stroke="#0f172a" stroke-width="1.8"/>
+        <polygon points="${vcX + vcW - 24},${yOd} ${xOdR},${yOd} ${xHpR},${yFillBot} ${xRtR},${yHpBot} ${xRtR},${yId} ${vcX + vcW - 24},${yId}"
+          fill="url(#steelHatch)" stroke="#0f172a" stroke-width="1.8"/>
+
+        <!-- Weld Metal Fill Zone -->
+        <polygon points="${xOdL},${yOd} ${xOdR},${yOd} ${xHpR},${yFillBot} ${xRtR},${yHpBot} ${xRtR},${yId} ${xRtL},${yId} ${xRtL},${yHpBot} ${xHpL},${yFillBot}"
+          fill="#e2e8f0" fill-opacity="0.65" stroke="#0f172a" stroke-width="1.6"/>
+        <!-- Zone Boundary Lines (Fill / Hot Pass / Root) -->
+        <line x1="${xHpL}" y1="${yFillBot}" x2="${xHpR}" y2="${yFillBot}" stroke="#64748b" stroke-width="1" stroke-dasharray="4 2"/>
+        <line x1="${xRtL}" y1="${yHpBot}" x2="${xRtR}" y2="${yHpBot}" stroke="#64748b" stroke-width="1" stroke-dasharray="4 2"/>
+
+        <!-- OD Cap & ID Root Penetration -->
+        <path d="M ${xOdL - 4},${yOd} Q ${vcCx},${yOd - capPeakPx * 1.6} ${xOdR + 4},${yOd}" fill="#cbd5e1" stroke="#0f172a" stroke-width="1.5"/>
+        <path d="M ${xRtL - 3},${yId} Q ${vcCx},${yId + idPenPx * 1.6} ${xRtR + 3},${yId}" fill="#cbd5e1" stroke="#0f172a" stroke-width="1.4"/>
+
+        <!-- Weld Centerline -->
+        <line x1="${vcCx}" y1="${yOd - 28}" x2="${vcCx}" y2="${yId + 34}" stroke="#0f172a" stroke-width="1" stroke-dasharray="8 4 2 4"/>
+
+        <!-- Groove Dimension Callouts -->
+        <!-- OD Top Width W_OD -->
+        <line x1="${xOdL}" y1="${yOd - 22}" x2="${xOdR}" y2="${yOd - 22}" stroke="#0f172a" stroke-width="1.1" marker-start="url(#cadArrowStart)" marker-end="url(#cadArrowEnd)"/>
+        <text x="${vcCx}" y="${yOd - 26}" fill="#0f172a" font-size="9.5" font-weight="800" text-anchor="middle">W_OD = ${grv.wOD.toFixed(1)} mm</text>
+
+        <!-- Root Gap g -->
+        <line x1="${xRtL}" y1="${yId + 22}" x2="${xRtR}" y2="${yId + 22}" stroke="#0f172a" stroke-width="1.1" marker-start="url(#cadArrowStart)" marker-end="url(#cadArrowEnd)"/>
+        <text x="${vcCx}" y="${yId + 34}" fill="#0f172a" font-size="9.5" font-weight="800" text-anchor="middle">Root Gap g = ${grv.gap.toFixed(1)} mm</text>
+
+        <!-- Right-Side Height Breakdown (Fill / HP / Root) -->
+        <text x="${vcX + vcW - 26}" y="${(yOd + yFillBot) / 2 + 3}" fill="#334155" font-size="8.5" font-weight="700" text-anchor="end">Fill=${grv.fillH.toFixed(1)}</text>
+        <text x="${vcX + vcW - 26}" y="${(yFillBot + yHpBot) / 2 + 3}" fill="#334155" font-size="8.5" font-weight="700" text-anchor="end">HP=${grv.hpH.toFixed(1)}</text>
+        <text x="${vcX + vcW - 26}" y="${(yHpBot + yId) / 2 + 3}" fill="#334155" font-size="8.5" font-weight="700" text-anchor="end">Root=${grv.rootH.toFixed(1)}</text>
+
+        <!-- Angle Callouts -->
+        <text x="${vcX + 28}" y="${yOd + 24}" fill="#1e40af" font-size="9" font-weight="800">Fill L: ${grv.fillAngL.toFixed(1)}&deg;</text>
+        <text x="${vcX + 28}" y="${yFillBot + 14}" fill="#1e40af" font-size="9" font-weight="800">HP L: ${grv.hpAngL.toFixed(1)}&deg;</text>
+        <text x="${vcX + vcW - 28}" y="${yOd + 24}" fill="#3730a3" font-size="9" font-weight="800" text-anchor="end">Fill R: ${grv.fillAngR.toFixed(1)}&deg;</text>
+        <text x="${vcX + vcW - 28}" y="${yFillBot + 14}" fill="#3730a3" font-size="9" font-weight="800" text-anchor="end">HP R: ${grv.hpAngR.toFixed(1)}&deg;</text>
+
+        <!-- Active Defects on Transverse Groove -->
+        ${viewCFlawsSVG}
+
+        <!-- Groove Parameter Summary Box inside View C -->
+        <rect x="${vcX + 12}" y="${vcY + vcH - 115}" width="${vcW - 24}" height="86" fill="#f8fafc" stroke="#94a3b8" stroke-width="1"/>
+        <text x="${vcX + 20}" y="${vcY + vcH - 99}" fill="#0f172a" font-size="9.5" font-weight="800">WELD GROOVE SPECIFICATION SUMMARY:</text>
+        <text x="${vcX + 20}" y="${vcY + vcH - 84}" fill="#334155" font-size="9" font-weight="600">&bull; Root Gap: ${grv.gap.toFixed(1)} mm | Root Face: ${grv.rootH.toFixed(1)} mm | Hot Pass Ht: ${grv.hpH.toFixed(1)} mm | Fill Ht: ${grv.fillH.toFixed(1)} mm</text>
+        <text x="${vcX + 20}" y="${vcY + vcH - 70}" fill="#334155" font-size="9" font-weight="600">&bull; Hot Pass Bevel: L=${grv.hpAngL.toFixed(1)}&deg;, R=${grv.hpAngR.toFixed(1)}&deg; (Included ${(grv.hpAngL + grv.hpAngR).toFixed(1)}&deg;)</text>
+        <text x="${vcX + 20}" y="${vcY + vcH - 56}" fill="#334155" font-size="9" font-weight="600">&bull; Fill Bevel: L=${grv.fillAngL.toFixed(1)}&deg;, R=${grv.fillAngR.toFixed(1)}&deg; (Included ${(grv.fillAngL + grv.fillAngR).toFixed(1)}&deg;) | OD Width: ${grv.wOD.toFixed(1)} mm</text>
+        <text x="${vcX + 20}" y="${vcY + vcH - 42}" fill="#334155" font-size="9" font-weight="600">&bull; OD Cap: ${grv.capH.toFixed(1)} mm | ID Root Pen: ${grv.idPen.toFixed(1)} mm | Code Basis: ${sizes.aspectNote}</text>
+
+        ${pipeNoteC}
+
+        <!-- =============================================================== -->
+        <!-- BOTTOM LEFT: VALIDATION FLAW SCHEDULE TABLE (UP TO 6 DEFECTS)   -->
+        <!-- =============================================================== -->
+        <rect x="28" y="566" width="725" height="26" fill="#0f172a"/>
+        <text x="38" y="583" fill="#ffffff" font-size="10.5" font-weight="800">VALIDATION BLOCK DEFECT SCHEDULE (${placedDefects.length} DEFECTS — ASPECT-RATIO PRESERVED)</text>
+
+        <rect x="28" y="592" width="725" height="26" fill="#e2e8f0" stroke="#0f172a" stroke-width="1"/>
+        <text x="38" y="609" fill="#0f172a" font-size="9.5" font-weight="800">ID</text>
+        <text x="85" y="609" fill="#0f172a" font-size="9.5" font-weight="800">TYPE / DEPTH</text>
+        <text x="208" y="609" fill="#0f172a" font-size="9.5" font-weight="800">GROOVE SIDE</text>
+        <text x="298" y="609" fill="#0f172a" font-size="9.5" font-weight="800">HEIGHT (h)</text>
+        <text x="372" y="609" fill="#0f172a" font-size="9.5" font-weight="800">LENGTH (l)</text>
+        <text x="448" y="609" fill="#0f172a" font-size="9.5" font-weight="800">AXIAL POS.</text>
+        <text x="536" y="609" fill="#0f172a" font-size="9.5" font-weight="800">LIGAMENT / PROXIMITY</text>
+        ${flawRowsSVG}
+
+        <!-- Fabrication Notes Below Schedule -->
+        <rect x="28" y="772" width="725" height="156" fill="#f8fafc" stroke="#94a3b8" stroke-width="1"/>
+        <text x="38" y="790" fill="#0f172a" font-size="10" font-weight="800">FABRICATION, TOLERANCE &amp; NDE DEMONSTRATION NOTES:</text>
+        <text x="38" y="807" fill="#334155" font-size="9.5" font-weight="600">1. Access Configuration: ${cadAccessMode === 'one-side' ? 'One-Side Access validation block containing Near-Side (Scan Side) and Far-Side (Opposite Side) defects.' : 'Two-Side Access validation block containing OD, Mid-Wall Subsurface, and ID defects.'}</text>
+        <text x="38" y="823" fill="#334155" font-size="9.5" font-weight="600">2. Subsurface Proximity Rule: Every subsurface defect shall maintain min(S_OD, S_ID) &gt; 0.5 &times; h to prevent surface reclassification.</text>
+        <text x="38" y="839" fill="#334155" font-size="9.5" font-weight="600">3. Flaw Manufacturing: EDM notches or implanted weld flaws shall be verified by silicone replica / macro-etch prior to weld closure.</text>
+        <text x="38" y="855" fill="#334155" font-size="9.5" font-weight="600">4. Acoustic Equivalence: Block material grade, heat treatment, wall thickness T, and pipe OD curvature shall match production welds.</text>
+        <text x="38" y="871" fill="#334155" font-size="9.5" font-weight="600">5. Scan Surface Condition: OD scan surface shall be dressed flush/smooth over full probe travel width W (${W.toFixed(0)} mm).</text>
+        <text x="38" y="887" fill="#334155" font-size="9.5" font-weight="600">6. Dimensional Tolerances: Defect height &plusmn;0.15 mm, length &plusmn;0.50 mm, axial spacing &plusmn;1.0 mm, bevel angles &plusmn;1.0&deg;.</text>
+
+        <!-- =============================================================== -->
+        <!-- BOTTOM RIGHT: ENGINEERING CAD TITLE BLOCK                       -->
+        <!-- =============================================================== -->
+        <rect x="765" y="566" width="450" height="362" fill="#ffffff" stroke="#0f172a" stroke-width="2"/>
+        <line x1="765" y1="604" x2="1215" y2="604" stroke="#0f172a" stroke-width="1.2"/>
+        <line x1="765" y1="646" x2="1215" y2="646" stroke="#0f172a" stroke-width="1.2"/>
+        <line x1="765" y1="688" x2="1215" y2="688" stroke="#0f172a" stroke-width="1.2"/>
+        <line x1="765" y1="730" x2="1215" y2="730" stroke="#0f172a" stroke-width="1.2"/>
+        <line x1="765" y1="772" x2="1215" y2="772" stroke="#0f172a" stroke-width="1.2"/>
+        <line x1="765" y1="814" x2="1215" y2="814" stroke="#0f172a" stroke-width="1.2"/>
+        <line x1="765" y1="868" x2="1215" y2="868" stroke="#0f172a" stroke-width="1.2"/>
+        <line x1="990" y1="604" x2="990" y2="814" stroke="#0f172a" stroke-width="1.2"/>
+
+        <text x="778" y="590" fill="#0f172a" font-size="12" font-weight="800">NDT &amp; FLAW ACCEPTANCE SUITE — CAD</text>
+
+        <text x="778" y="619" fill="#64748b" font-size="8.5" font-weight="700">BLOCK ID</text>
+        <text x="778" y="636" fill="#0f172a" font-size="11" font-weight="800">${blockId}</text>
+
+        <text x="1002" y="619" fill="#64748b" font-size="8.5" font-weight="700">DRAWING NO.</text>
+        <text x="1002" y="636" fill="#0f172a" font-size="11" font-weight="800">${dwgNo}</text>
+
+        <text x="778" y="661" fill="#64748b" font-size="8.5" font-weight="700">GOVERNING CODE</text>
+        <text x="778" y="678" fill="#0f172a" font-size="10.5" font-weight="800">${code === 'b31' ? 'ASME B31.1 / B31.3' : 'ASME Sec. VIII Div. 2'}</text>
+
+        <text x="1002" y="661" fill="#64748b" font-size="8.5" font-weight="700">ACCESS / DEFECTS</text>
+        <text x="1002" y="678" fill="#0f172a" font-size="10.5" font-weight="800">${cadAccessMode === 'one-side' ? 'One-Side (6 Flaws)' : 'Two-Side (3 Flaws)'}</text>
+
+        <text x="778" y="703" fill="#64748b" font-size="8.5" font-weight="700">BLOCK SIZE (L x W x T)</text>
+        <text x="778" y="720" fill="#0f172a" font-size="10.5" font-weight="800">${L.toFixed(0)} x ${W.toFixed(0)} x ${t.toFixed(1)} mm</text>
+
+        <text x="1002" y="703" fill="#64748b" font-size="8.5" font-weight="700">GEOMETRY / OD</text>
+        <text x="1002" y="720" fill="#0f172a" font-size="10.5" font-weight="800">${geom === 'pipe' ? 'Pipe OD ' + od.toFixed(1) + ' mm' : 'Flat Plate'}</text>
+
+        <text x="778" y="745" fill="#64748b" font-size="8.5" font-weight="700">GROOVE TYPE</text>
+        <text x="778" y="762" fill="#0f172a" font-size="10.5" font-weight="800">${cadGrooveSym === 'sym' ? 'Symmetrical' : 'Asymmetrical'}</text>
+
+        <text x="1002" y="745" fill="#64748b" font-size="8.5" font-weight="700">FLAW SCALING</text>
+        <text x="1002" y="762" fill="#0f172a" font-size="10.5" font-weight="800">${scalePct}% of Max Allowable</text>
+
+        <text x="778" y="787" fill="#64748b" font-size="8.5" font-weight="700">EDGE MARGINS (M_L / M_R)</text>
+        <text x="778" y="804" fill="#0f172a" font-size="10.5" font-weight="800">${marginL.toFixed(0)} mm / ${marginR.toFixed(0)} mm</text>
+
+        <text x="1002" y="787" fill="#64748b" font-size="8.5" font-weight="700">MIN REQ LENGTH (L_min)</text>
+        <text x="1002" y="804" fill="#0f172a" font-size="10.5" font-weight="800">${minReqL.toFixed(1)} mm</text>
+
+        <text x="778" y="829" fill="#64748b" font-size="8.5" font-weight="700">MATERIAL SPECIFICATION</text>
+        <text x="778" y="850" fill="#0f172a" font-size="11" font-weight="800">${matSpec}</text>
+
+        <text x="778" y="885" fill="#64748b" font-size="8.5" font-weight="700">PREPARED &amp; APPROVED BY</text>
+        <text x="778" y="908" fill="#0f172a" font-size="11.5" font-weight="800">${prepBy}</text>
+      `;
+
+      renderDefectControls();
+    }
+
+    function downloadCADSVG() {
+      const svgEl = document.getElementById('cad-drawing-svg');
+      const blockId = (document.getElementById('meta-block-id').value || 'VAL-BLK-01').replace(/\s+/g, '_');
+      const serializer = new XMLSerializer();
+      const svgString = serializer.serializeToString(svgEl);
+      const blob = new Blob([svgString], { type: 'image/svg+xml;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `${blockId}_Validation_Block_Drawing.svg`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }
+
+    function downloadCADPNG() {
+      const svgEl = document.getElementById('cad-drawing-svg');
+      const blockId = (document.getElementById('meta-block-id').value || 'VAL-BLK-01').replace(/\s+/g, '_');
+      const serializer = new XMLSerializer();
+      const svgString = serializer.serializeToString(svgEl);
+      const svgBlob = new Blob([svgString], { type: 'image/svg+xml;charset=utf-8' });
+      const url = URL.createObjectURL(svgBlob);
+
+      const img = new Image();
+      img.onload = function () {
+        const canvas = document.createElement('canvas');
+        canvas.width = 2480; // 2x High-Res export
+        canvas.height = 1920;
+        const ctx = canvas.getContext('2d');
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+        URL.revokeObjectURL(url);
+
+        const pngUrl = canvas.toDataURL('image/png');
+        const a = document.createElement('a');
+        a.href = pngUrl;
+        a.download = `${blockId}_Validation_Block_Drawing.png`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+      };
+      img.src = url;
+    }
+
+    // -------------------------------------------------------------------------
+    // 5. TAB 3: UT FORMULAS
+    // -------------------------------------------------------------------------
+    function applyUTPreset(preset) {
+      let v1 = 2337, v2l = 5920, v2s = 3240;
+      if (preset === 'acrylic_cs') { v1 = 2730; v2l = 5920; v2s = 3240; }
+      else if (preset === 'rexolite_ss') { v1 = 2337; v2l = 5790; v2s = 3100; }
+
+      document.getElementById('ut-v1').value = v1;
+      document.getElementById('ut-v2l').value = v2l;
+      document.getElementById('ut-v2s').value = v2s;
+      document.getElementById('ut-vel').value = v2s;
+      calcUT();
+    }
+
+    function calcUT() {
+      const deg2rad = Math.PI / 180;
+      const rad2deg = 180 / Math.PI;
+
+      const v1 = parseFloat(document.getElementById('ut-v1').value) || 0;
+      const theta1 = parseFloat(document.getElementById('ut-theta1').value) || 0;
+      const v2l = parseFloat(document.getElementById('ut-v2l').value) || 0;
+      const v2s = parseFloat(document.getElementById('ut-v2s').value) || 0;
+
+      const tirAlert = document.getElementById('ut-tir-alert');
+      if (v1 > 0 && v2s > 0) {
+        const sinTheta2 = (v2s / v1) * Math.sin(theta1 * deg2rad);
+        if (sinTheta2 >= 1) {
+          tirAlert.classList.remove('hidden');
+          document.getElementById('ut-res-theta2').textContent = 'TIR (>90°)';
+        } else {
+          tirAlert.classList.add('hidden');
+          document.getElementById('ut-res-theta2').textContent = `${(Math.asin(Math.max(-1, sinTheta2)) * rad2deg).toFixed(2)}°`;
+        }
+      }
+      document.getElementById('ut-res-crit1').textContent = (v1 > 0 && v2l > v1) ? `${(Math.asin(v1 / v2l) * rad2deg).toFixed(2)}°` : 'N/A';
+      document.getElementById('ut-res-crit2').textContent = (v1 > 0 && v2s > v1) ? `${(Math.asin(v1 / v2s) * rad2deg).toFixed(2)}°` : 'N/A';
+
+      const freq = parseFloat(document.getElementById('ut-freq').value) || 0;
+      const vel = parseFloat(document.getElementById('ut-vel').value) || 0;
+      const dia = parseFloat(document.getElementById('ut-dia').value) || 0;
+      const z = parseFloat(document.getElementById('ut-z').value) || 0;
+
+      if (freq > 0 && vel > 0 && dia > 0) {
+        const lambda = vel / (freq * 1000);
+        const nf = (dia * dia) / (4 * lambda);
+        const g6 = Math.asin(Math.min(1, (0.51 * lambda) / dia)) * rad2deg;
+        const g20 = Math.asin(Math.min(1, (1.22 * lambda) / dia)) * rad2deg;
+        const beamDia = 2 * z * Math.tan(g6 * deg2rad);
+
+        document.getElementById('ut-res-lambda').textContent = `${lambda.toFixed(3)} mm`;
+        document.getElementById('ut-res-nf').textContent = `${nf.toFixed(1)} mm`;
+        document.getElementById('ut-res-spread').textContent = `${g6.toFixed(1)}° / ${g20.toFixed(1)}°`;
+        document.getElementById('ut-res-beamdia').textContent = `${beamDia.toFixed(1)} mm`;
+      }
+
+      const skipT = parseFloat(document.getElementById('ut-skip-t').value) || 0;
+      const skipOD = parseFloat(document.getElementById('ut-skip-od').value) || 0;
+      const skipAng = parseFloat(document.getElementById('ut-skip-ang').value) || 0;
+      const skipSP = parseFloat(document.getElementById('ut-skip-sp').value) || 0;
+
+      if (skipT > 0 && skipAng > 0 && skipAng < 90 && skipSP > 0) {
+        const rad = skipAng * deg2rad;
+        const halfSkip = skipT * Math.tan(rad);
+        const fullSkip = 2 * halfSkip;
+        const legPath = skipT / Math.cos(rad);
+        const vPath = 2 * legPath;
+        const legNum = Math.floor(skipSP / legPath) + 1;
+
+        let trueDepth = 0;
+        let surfDist = skipSP * Math.sin(rad);
+
+        if (skipOD > 2 * skipT) {
+          const R = skipOD / 2;
+          const rID = R - skipT;
+          const disc = Math.pow(R * Math.cos(rad), 2) - (R * R - rID * rID);
+          const sp1 = disc >= 0 ? (R * Math.cos(rad) - Math.sqrt(disc)) : legPath;
+          const legIdx = Math.floor(skipSP / sp1);
+          const remSP = skipSP - legIdx * sp1;
+
+          if (legIdx % 2 === 0) {
+            const rCurr = Math.sqrt(R * R + remSP * remSP - 2 * R * remSP * Math.cos(rad));
+            trueDepth = R - rCurr;
+          } else {
+            const gammaID = Math.asin(Math.min(1, (R * Math.sin(rad)) / rID));
+            const rCurr = Math.sqrt(rID * rID + remSP * remSP + 2 * rID * remSP * Math.cos(gammaID));
+            trueDepth = R - rCurr;
+          }
+          surfDist = R * ((skipSP * Math.sin(rad)) / R);
+        } else {
+          const flatDepth = skipSP * Math.cos(rad);
+          const cycle = Math.floor(flatDepth / skipT);
+          const rem = flatDepth % skipT;
+          trueDepth = (cycle % 2 === 0) ? rem : (skipT - rem);
+        }
+
+        document.getElementById('ut-res-skips').textContent = `${halfSkip.toFixed(1)} / ${fullSkip.toFixed(1)}`;
+        document.getElementById('ut-res-vpath').textContent = `${vPath.toFixed(1)} mm`;
+        document.getElementById('ut-res-sd').textContent = `${surfDist.toFixed(1)} mm (L${legNum})`;
+        document.getElementById('ut-res-depth').textContent = `${Math.max(0, trueDepth).toFixed(2)} mm`;
+      }
+
+      const fsh1 = parseFloat(document.getElementById('ut-fsh1').value) || 0;
+      const dbChange = parseFloat(document.getElementById('ut-db-change').value) || 0;
+      const d1 = parseFloat(document.getElementById('ut-d1').value) || 0;
+      const d2 = parseFloat(document.getElementById('ut-d2').value) || 0;
+      const alpha = parseFloat(document.getElementById('ut-alpha').value) || 0;
+
+      const ampRatio = Math.pow(10, dbChange / 20);
+      const fsh2 = fsh1 * ampRatio;
+      document.getElementById('ut-res-ampratio').textContent = `${ampRatio.toFixed(3)}x`;
+      document.getElementById('ut-res-fsh2').textContent = fsh2 > 100 ? `${fsh2.toFixed(1)}% (SAT)` : `${fsh2.toFixed(1)}% FSH`;
+
+      if (d1 > 0 && d2 > 0) {
+        const distDb = 20 * Math.log10(d2 / d1) + alpha * (d2 - d1);
+        document.getElementById('ut-res-distdb').textContent = `${distDb >= 0 ? '+' : ''}${distDb.toFixed(2)} dB`;
+      }
+    }
+
+    // -------------------------------------------------------------------------
+    // 6. TAB 4: PAUT FORMULAS
+    // -------------------------------------------------------------------------
+    function calcPAUT() {
+      const deg2rad = Math.PI / 180;
+      const rad2deg = 180 / Math.PI;
+
+      const n = parseFloat(document.getElementById('paut-n').value) || 0;
+      const p = parseFloat(document.getElementById('paut-pitch').value) || 0;
+      const e = parseFloat(document.getElementById('paut-width').value) || 0;
+      const totalEl = parseFloat(document.getElementById('paut-total-el').value) || 1;
+      const deadEl = parseFloat(document.getElementById('paut-dead-el').value) || 0;
+      const consecDead = parseFloat(document.getElementById('paut-consec-dead').value) || 0;
+
+      const aperture = (n - 1) * p + e;
+      const deadPct = (deadEl / totalEl) * 100;
+      const deadPass = deadPct <= 25 && consecDead <= 1 && deadEl <= totalEl;
+
+      document.getElementById('paut-res-aperture').textContent = `${aperture.toFixed(2)} mm`;
+      document.getElementById('paut-res-deadpct').textContent = `${deadPct.toFixed(1)}% (${deadEl}/${totalEl})`;
+      document.getElementById('paut-res-adj').textContent = consecDead <= 1 ? 'OK (No Adj.)' : `FAIL (${consecDead} Adj.)`;
+
+      const deadBadge = document.getElementById('paut-dead-badge');
+      deadBadge.textContent = deadPass ? 'PASS' : 'FAIL';
+      deadBadge.className = deadPass
+        ? 'px-3 py-1 rounded-lg text-xs font-black uppercase bg-emerald-600 text-white'
+        : 'px-3 py-1 rounded-lg text-xs font-black uppercase bg-red-600 text-white';
+
+      const fA = parseFloat(document.getElementById('paut-f-a').value) || 0;
+      const fFreq = parseFloat(document.getElementById('paut-f-freq').value) || 0;
+      const fVel = parseFloat(document.getElementById('paut-f-vel').value) || 0;
+      const fZw = parseFloat(document.getElementById('paut-f-zw').value) || 0;
+      const fVw = parseFloat(document.getElementById('paut-f-vw').value) || 0;
+      const fDepth = parseFloat(document.getElementById('paut-f-depth').value) || 0;
+
+      if (fA > 0 && fFreq > 0 && fVel > 0 && fVw > 0) {
+        const lambda = fVel / (fFreq * 1000);
+        const nfTotal = (fA * fA) / (4 * lambda);
+        const wedgeEquiv = fZw * (fVw / fVel);
+        const nfEff = Math.max(0, nfTotal - wedgeEquiv);
+        const spotWidth = (1.02 * fDepth * lambda) / fA;
+        const fRatio = nfEff > 0 ? (fDepth / nfEff) : 99;
+
+        document.getElementById('paut-res-neff').textContent = `${nfEff.toFixed(1)} mm`;
+        document.getElementById('paut-res-spot').textContent = `${spotWidth.toFixed(2)} mm`;
+        document.getElementById('paut-res-fratio').textContent = `${fRatio.toFixed(2)}x`;
+
+        const focusBadge = document.getElementById('paut-focus-badge');
+        focusBadge.textContent = fDepth < nfEff ? 'Valid Focusing (F < N)' : 'Beyond Near-Field';
+        focusBadge.className = fDepth < nfEff
+          ? 'px-2.5 py-1 rounded-lg text-xs font-bold bg-emerald-100 text-emerald-800'
+          : 'px-2.5 py-1 rounded-lg text-xs font-bold bg-amber-100 text-amber-900';
+      }
+
+      const glP = parseFloat(document.getElementById('paut-gl-p').value) || 0;
+      const glF = parseFloat(document.getElementById('paut-gl-f').value) || 0;
+      const glV = parseFloat(document.getElementById('paut-gl-v').value) || 0;
+      const glAng = parseFloat(document.getElementById('paut-gl-ang').value) || 0;
+
+      if (glP > 0 && glF > 0 && glV > 0) {
+        const lambda = glV / (glF * 1000);
+        const pMax = lambda / (1 + Math.sin(glAng * deg2rad));
+        const pLambda = glP / lambda;
+        const sinGL = Math.sin(glAng * deg2rad) - (lambda / glP);
+
+        document.getElementById('paut-res-pmax').textContent = `${pMax.toFixed(3)} mm`;
+        document.getElementById('paut-res-plambda').textContent = `${pLambda.toFixed(2)} λ`;
+
+        const glBadge = document.getElementById('paut-gl-badge');
+        if (Math.abs(sinGL) < 1) {
+          document.getElementById('paut-res-glang').textContent = `${(Math.asin(sinGL) * rad2deg).toFixed(1)}°`;
+          glBadge.textContent = glP > pMax ? 'Exceeds p_max' : 'Grating Lobe';
+          glBadge.className = 'px-3 py-1 rounded-lg text-xs font-black uppercase bg-red-600 text-white';
+        } else {
+          document.getElementById('paut-res-glang').textContent = 'Suppressed';
+          glBadge.textContent = 'Lobe-Free';
+          glBadge.className = 'px-3 py-1 rounded-lg text-xs font-black uppercase bg-emerald-600 text-white';
+        }
+      }
+
+      const scT = parseFloat(document.getElementById('paut-sc-t').value) || 0;
+      const scPrf = parseFloat(document.getElementById('paut-sc-prf').value) || 0;
+      const scAvg = Math.max(1, parseFloat(document.getElementById('paut-sc-avg').value) || 1);
+      const scBevel = parseFloat(document.getElementById('paut-sc-bevel').value) || 0;
+      const scOffset = parseFloat(document.getElementById('paut-sc-offset').value) || 0;
+
+      if (scT > 0) {
+        const maxStep = scT <= 75 ? 1.0 : 2.0;
+        const vMax = (scPrf * maxStep) / scAvg;
+        const halfCap = 2.0 + scT * Math.tan(scBevel * deg2rad);
+        const leg1Ang = Math.atan((scOffset + 2.0) / scT) * rad2deg;
+        const leg2Ang = Math.atan((scOffset + halfCap) / (2 * scT)) * rad2deg;
+
+        document.getElementById('paut-res-step').textContent = `${maxStep.toFixed(1)} mm`;
+        document.getElementById('paut-res-speed').textContent = `${vMax.toFixed(1)} mm/s`;
+        document.getElementById('paut-res-halfcap').textContent = `${halfCap.toFixed(1)} mm`;
+        document.getElementById('paut-res-covang').textContent = `${leg1Ang.toFixed(0)}° / ${leg2Ang.toFixed(0)}°`;
+      }
+    }
+
+    // -------------------------------------------------------------------------
+    // 7. TAB 5: TOFD FORMULAS & LIVE RAY-PATH SCHEMATIC
+    // -------------------------------------------------------------------------
+    function setTOFDFocus(frac) {
+      document.getElementById('tofd-pcs-frac').value = frac.toFixed(2);
+      calcTOFD();
+    }
+
+    function syncPCSDown() {
+      const optVal = parseFloat(document.getElementById('tofd-res-optpcs').textContent);
+      if (!isNaN(optVal) && optVal > 0) {
+        document.getElementById('tofd-pcs').value = optVal.toFixed(1);
+        document.getElementById('tofd-t').value = document.getElementById('tofd-pcs-t').value;
+        calcTOFD();
+      }
+    }
+
+    function calcTOFD() {
+      const deg2rad = Math.PI / 180;
+
+      const pcsT = parseFloat(document.getElementById('tofd-pcs-t').value) || 0;
+      const pcsAng = parseFloat(document.getElementById('tofd-pcs-ang').value) || 60;
+      const pcsFrac = parseFloat(document.getElementById('tofd-pcs-frac').value) || 0.67;
+
+      const focusDepth = pcsFrac * pcsT;
+      const optPCS = 2 * focusDepth * Math.tan(pcsAng * deg2rad);
+
+      document.getElementById('tofd-res-optpcs').textContent = `${optPCS.toFixed(1)} mm`;
+      document.getElementById('tofd-res-halfpcs').textContent = `${(optPCS / 2).toFixed(1)} mm`;
+      document.getElementById('tofd-res-intdepth').textContent = `${focusDepth.toFixed(1)} mm`;
+
+      const pcs = parseFloat(document.getElementById('tofd-pcs').value) || 0;
+      const vl = parseFloat(document.getElementById('tofd-vl').value) || 5920;
+      const t = parseFloat(document.getElementById('tofd-t').value) || 25;
+      const tw2 = parseFloat(document.getElementById('tofd-tw').value) || 0;
+      const t1 = parseFloat(document.getElementById('tofd-t1').value) || 0;
+      const t2 = parseFloat(document.getElementById('tofd-t2').value) || 0;
+
+      const S = pcs / 2;
+      const vMmUs = vl / 1000;
+      const tLW = tw2 + (pcs / vMmUs);
+      const tBW = tw2 + (2 * Math.sqrt(S * S + t * t)) / vMmUs;
+
+      const path1 = (vMmUs * Math.max(0, t1 - tw2)) / 2;
+      const path2 = (vMmUs * Math.max(0, t2 - tw2)) / 2;
+      const d1 = path1 > S ? Math.sqrt(path1 * path1 - S * S) : 0;
+      const d2 = path2 > S ? Math.sqrt(path2 * path2 - S * S) : 0;
+      const flawH = Math.max(0, d2 - d1);
+
+      document.getElementById('tofd-res-tlw').textContent = `${tLW.toFixed(2)} µs`;
+      document.getElementById('tofd-res-tbw').textContent = `${tBW.toFixed(2)} µs`;
+      document.getElementById('tofd-res-d1').textContent = `${d1.toFixed(2)} mm`;
+      document.getElementById('tofd-res-d2').textContent = `${d2.toFixed(2)} mm`;
+      document.getElementById('tofd-res-h').textContent = `${flawH.toFixed(2)} mm`;
+
+      const dzF = parseFloat(document.getElementById('tofd-dz-f').value) || 10;
+      const dzCyc = parseFloat(document.getElementById('tofd-dz-cyc').value) || 1.5;
+      const tau = dzCyc / dzF;
+
+      const odHalfPath = S + (vMmUs * tau) / 2;
+      const odDZ = odHalfPath > S ? Math.sqrt(odHalfPath * odHalfPath - S * S) : 0;
+
+      const bwHalfPath = Math.sqrt(S * S + t * t);
+      const idHalfPath = Math.max(S, bwHalfPath - (vMmUs * tau) / 2);
+      const idDZ = Math.max(0, t - Math.sqrt(idHalfPath * idHalfPath - S * S));
+
+      document.getElementById('tofd-res-tau').textContent = `${tau.toFixed(3)} µs`;
+      document.getElementById('tofd-res-oddz').textContent = `${odDZ.toFixed(2)} mm`;
+      document.getElementById('tofd-res-iddz').textContent = `${idDZ.toFixed(2)} mm`;
+
+      renderTOFDSVG(t, pcs, d1, d2, odDZ, idDZ);
+    }
+
+    function renderTOFDSVG(t, pcs, d1, d2, odDZ, idDZ) {
+      const svg = document.getElementById('tofd-ray-svg');
+      const wallTop = 64, wallH = 195, wallBot = wallTop + wallH, cx = 210, wallX = 35, wallW = 350;
+      const safeT = Math.max(t, 1);
+      const scaleY = wallH / safeT;
+      const halfSpanPx = Math.min(135, Math.max(55, (pcs / 2) * scaleY * 0.85));
+      const txX = cx - halfSpanPx, rxX = cx + halfSpanPx;
+
+      const odDzPx = Math.min(wallH * 0.3, odDZ * scaleY);
+      const idDzPx = Math.min(wallH * 0.3, idDZ * scaleY);
+      const y1 = Math.min(wallBot, Math.max(wallTop, wallTop + d1 * scaleY));
+      const y2 = Math.min(wallBot, Math.max(y1 + 4, wallTop + d2 * scaleY));
+
+      svg.innerHTML = `
+        <rect x="${wallX}" y="${wallTop}" width="${wallW}" height="${wallH}" fill="#1e293b" stroke="#64748b" stroke-width="2" rx="4"/>
+        <rect x="${wallX + 1}" y="${wallTop + 1}" width="${wallW - 2}" height="${odDzPx}" fill="#f59e0b" fill-opacity="0.22"/>
+        <rect x="${wallX + 1}" y="${wallBot - idDzPx - 1}" width="${wallW - 2}" height="${idDzPx}" fill="#f59e0b" fill-opacity="0.22"/>
+
+        <rect x="${txX - 18}" y="${wallTop - 26}" width="36" height="26" fill="#3b82f6" stroke="#93c5fd" stroke-width="1.5" rx="4"/>
+        <text x="${txX}" y="${wallTop - 10}" fill="#ffffff" font-size="11" font-weight="800" text-anchor="middle">Tx</text>
+
+        <rect x="${rxX - 18}" y="${wallTop - 26}" width="36" height="26" fill="#3b82f6" stroke="#93c5fd" stroke-width="1.5" rx="4"/>
+        <text x="${rxX}" y="${wallTop - 10}" fill="#ffffff" font-size="11" font-weight="800" text-anchor="middle">Rx</text>
+
+        <line x1="${txX}" y1="${wallTop - 36}" x2="${rxX}" y2="${wallTop - 36}" stroke="#cbd5e1" stroke-width="1.5"/>
+        <line x1="${txX}" y1="${wallTop - 41}" x2="${txX}" y2="${wallTop - 31}" stroke="#cbd5e1" stroke-width="1.5"/>
+        <line x1="${rxX}" y1="${wallTop - 41}" x2="${rxX}" y2="${wallTop - 31}" stroke="#cbd5e1" stroke-width="1.5"/>
+        <text x="${cx}" y="${wallTop - 42}" fill="#f8fafc" font-size="11" font-weight="700" text-anchor="middle">PCS = ${pcs.toFixed(1)} mm</text>
+
+        <line x1="${txX}" y1="${wallTop + 2}" x2="${rxX}" y2="${wallTop + 2}" stroke="#22d3ee" stroke-width="2.5"/>
+        <polyline points="${txX},${wallTop} ${cx},${y1} ${rxX},${wallTop}" fill="none" stroke="#fbbf24" stroke-width="2" stroke-dasharray="4 2"/>
+        <polyline points="${txX},${wallTop} ${cx},${y2} ${rxX},${wallTop}" fill="none" stroke="#fb7185" stroke-width="2" stroke-dasharray="4 2"/>
+        <polyline points="${txX},${wallTop} ${cx},${wallBot} ${rxX},${wallTop}" fill="none" stroke="#34d399" stroke-width="2"/>
+
+        <line x1="${cx}" y1="${y1}" x2="${cx}" y2="${y2}" stroke="#ffffff" stroke-width="5" stroke-linecap="round"/>
+        <circle cx="${cx}" cy="${y1}" r="3.5" fill="#fbbf24"/>
+        <circle cx="${cx}" cy="${y2}" r="3.5" fill="#fb7185"/>
+
+        <text x="${wallX + 8}" y="${wallTop + 15}" fill="#22d3ee" font-size="10" font-weight="700">OD Dead Zone: ${odDZ.toFixed(2)} mm</text>
+        <text x="${wallX + 8}" y="${wallBot - 6}" fill="#34d399" font-size="10" font-weight="700">ID Dead Zone: ${idDZ.toFixed(2)} mm</text>
+        <text x="${wallX + wallW - 8}" y="${wallBot + 22}" fill="#cbd5e1" font-size="11" font-weight="700" text-anchor="end">t = ${t.toFixed(1)} mm</text>
+        <text x="${cx + 10}" y="${(y1 + y2) / 2 + 4}" fill="#ffffff" font-size="11" font-weight="800">h = ${Math.max(0, d2 - d1).toFixed(2)} mm</text>
+      `;
+    }
+
+    // -------------------------------------------------------------------------
+    // INITIALIZE ALL 5 MODULES ON PAGE LOAD
+    // -------------------------------------------------------------------------
+    window.addEventListener('DOMContentLoaded', () => {
+      evaluateFlaw();
+      renderDefectControls();
+      updateCADDrawing();
+      calcUT();
+      calcPAUT();
+      calcTOFD();
+    });
+  </script>
+</body>
+</html>
