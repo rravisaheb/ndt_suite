@@ -8,6 +8,10 @@ The current Flutter app (version `v1.0.0`) provides Flaw Acceptance, UT, PAUT, T
 
 Product Owned By: Jigar Mehta; Authored By: Nebulus Softwares
 
+## Review deployment
+
+The Flutter web app can be reviewed using the repository's GitHub Pages deployment. After enabling **Settings → Pages → Build and deployment → GitHub Actions** and merging/pushing to `main`, find the published URL in **Settings → Pages** or the Pages workflow's deployment summary. Pull requests run checks but do not publish a deployment. The published site is public when the repository is public and remains a prototype for behavior review, not engineering approval.
+
 ## Files
 
 - [Stakeholder workshop guide](./stakeholder_workshop_guide.docx) — roles, workflows, input/output discussion, diagram review, and feedback prompts.

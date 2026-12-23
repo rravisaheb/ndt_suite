@@ -26,6 +26,14 @@ The calculations and drawing behaviors are based on the HTML reference and have 
 - **Android:** supported; CI builds a testing APK.
 - **iOS:** planned for future use and requires macOS with Xcode to build.
 
+## Review on GitHub Pages
+
+The Pages workflow builds and deploys the Flutter web app from `main`; pull requests run the web build checks without deploying. The app is built with the repository-path base URL required for a project Pages site.
+
+To enable deployment, push this workflow to GitHub, then in the repository open **Settings → Pages** and set **Build and deployment → Source** to **GitHub Actions**. The first deployment runs on pushes to `main` or can be started from **Actions → Deploy Flutter Web to GitHub Pages → Run workflow**. After it succeeds, GitHub shows the site URL in **Settings → Pages** and in the deployment job summary. For this repository, the expected URL is `https://rravisaheb.github.io/ndt_suite/`.
+
+The Pages site is public if the repository is public. It is intended for behavior review; it does not change the engineering verification status described above.
+
 ## Collaboration documents
 
 Use the [stakeholder collaboration pack](docs/collaboration/README.md) and its editable workshop guide and review workbook to capture user workflows, inputs and outputs, diagram feedback, formula evidence, and decisions.
