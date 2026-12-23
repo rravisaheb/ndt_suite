@@ -6,6 +6,22 @@ The Flutter app implements the prototype-derived Flaw Acceptance, UT, PAUT, TOFD
 
 Consult [Domain Knowledge](./DOMAIN_KNOWLEDGE.md) for user-facing scope and review requirements. Preserve explicit prototype status until qualified reviewers approve traceable source evidence and independent cases.
 
+## Final blueprint implementation reference — 2026-12-23
+
+[`blueprint_final_2026-12-23.html`](./reference/blueprint_final_2026-12-23.html) is the user-designated source of truth for reproducing the product's prototype behavior. Where it differs from earlier prototype files or workbook examples, follow the final blueprint for app parity. This decision establishes the product reference only; it does not independently verify standard interpretations or make the outputs approved engineering criteria.
+
+Implementation details to preserve:
+
+- Keep B31.1 and B31.3 as distinct evaluator modes, including B31.3 workmanship behavior below 25.4 mm and the blueprint's separate interpolation tables.
+- Preserve the blueprint's Division 2 Table 7.11 values at 400 mm, its 300–400 mm interpolation, and its 6–450 mm CAD input range as separate evaluator/CAD behaviors.
+- Use the blueprint's API 650 Table U.1a 40–<44 mm subsurface values `150, 38, 10, 9, 8`. This supersedes the earlier workbook/current-app row `125, 30, 10, 8, 8` for prototype parity.
+- Preserve the blueprint's two-flaw grouping behavior, including the pair classifier's `S ≤ 0.01 mm` test and the single-flaw proximity reclassification at `S ≤ 0.5h`. These differ in the reference; do not silently normalize them during the port.
+- Preserve the blueprint's interpolation mode, optional second thickness, cladding datum shift, and explicit out-of-scope results.
+
+The app also includes a read-only Code Reference Tables screen populated from the blueprint for review. These displayed values are prototype data and are not independently verified or approved acceptance criteria; keep any future synchronization with evaluator data deliberate and tested.
+
+The UT/TOFD workbook examples that agree with current outputs may be added as regression cases. Example agreement verifies parity for those cases only; it does not establish equation provenance, applicability, or engineering approval. Keep the product's prototype status visible and do not describe the blueprint or workbook as controlled standards evidence.
+
 ## Flaw Acceptance
 
 Formula ID:
@@ -31,9 +47,9 @@ ASME B31.3 Appendix R
 
 > **Scope note:** FA-001 is the existing preliminary catalog entry. It does not describe the acceptance algorithms in the HTML prototype and must not be used as a substitute for them.
 
-## Flaw Acceptance HTML Prototype Behavior
+## Flaw Acceptance HTML Prototype Behavior (legacy transcription)
 
-The following are transcription notes for reproducing the current HTML prototype. They are **not verified code criteria**. Table values, applicability, interpolation, edition, and acceptance behavior require independent review against controlled standards before engineering use.
+The following tables document the earlier HTML prototype and are retained as history. They are superseded for Flutter implementation by the final blueprint behavior below. None of these prototype sources is independent verification of code criteria.
 
 ### FA-PROT-001 — Flaw geometry and proximity classification
 
@@ -156,9 +172,26 @@ Prototype Table U-1 values (`t`, followed by surface max lengths for `a <= 2, 2.
 | 32 | 9 | 8 | 4 | 100 | 20 | 9 | 8 | 6 |
 | 40 | 9 | 8 | 4 | 125 | 30 | 10 | 8 | 8 |
 
-### Source and status
+### Legacy source and status
 
-These prototype candidates are transcribed from [`ndt_flaw_acceptance_suite.html`](./reference/ndt_flaw_acceptance_suite.html). The source standard editions and table values have not been independently checked. Treat calculated outputs as prototype behavior only until an engineering authority verifies the source, domain, assumptions, and independent test cases.
+These entries were transcribed from [`ndt_flaw_acceptance_suite.html`](./reference/ndt_flaw_acceptance_suite.html). The final blueprint is now the product implementation reference.
+
+## Final blueprint Flaw Acceptance behavior
+
+The Flutter evaluator ports the decision branches in [`blueprint_final_2026-12-23.html`](./reference/blueprint_final_2026-12-23.html). Inputs include governing method, t₁, optional t₂ (governing thickness is the minimum), cladding datum shift, flaw height H, length ℓ, nearest-surface ligament S, B31 interpolation mode, and optional pairwise gaps. The single-flaw path classifies an exact surface flaw at `S ≤ 0.001 mm`; otherwise it reclassifies as surface when `S ≤ 0.5H`, using `H_eff = H + S`.
+
+| Mode | Blueprint behavior |
+|---|---|
+| B31.1 | Appendix O prototype branch; Table O-9-1 for `t < 25 mm` (`H_eff/t` limits 0.100 surface / 0.286 subsurface and ℓ ≤ 6.4 mm); separate surface/subsurface Tables O-9-2/O-9-3 through 300 mm, with selectable linear or step-down aspect-ratio lookup and ℓ ≤ 4t. |
+| B31.3 | Workmanship branch for `0 < t < 25.4 mm` (ℓ ≤ 6 mm for `t ≤ 19 mm`, otherwise `t/3`); Appendix R Tables R308-1/R308-2 for `25.4–300 mm`, with selectable linear or step-down lookup. |
+| Division 2 | Table 7.8 for `6 ≤ t < 13 mm`, Table 7.9 for `13 ≤ t < 25 mm`, Table 7.10 for `25–300 mm`, interpolation from 300–400 mm, and Table 7.11 at `t ≥ 400 mm`. |
+| API 650 | Table U.1a for `6 ≤ t < 44 mm`, step-bracketed thickness and height lookup, surface characterization note, and the 75% record alert. The 40–<44 mm subsurface length limits are `150, 38, 10, 9, 8` for height bands `≤2, ≤3, ≤4, ≤5, ≤6 mm`. |
+
+The pair evaluator supports the blueprint's separate/combined decisions and Division 2 aligned-planar check. It intentionally retains the reference's pair surface cutoff `S ≤ 0.01 mm`, distinct from the single-flaw proximity reclassification; tests preserve this source behavior.
+
+Validation Block prototype reflector sizing uses `surfaceH = max(2, round(T × 0.06, 1))` and `subsurfaceH = max(2.5, round(T × 0.09, 1))`; API 650 overrides those heights to 2.5 and 4 mm. Lengths are `max(12, round(4 × surfaceH))` and `max(15, round(4 × subsurfaceH))`, then scaled by the UI percentage.
+
+These are blueprint implementation rules, not independently verified code criteria or approved fabrication requirements. Keep the prototype status visible in product disclosures.
 
 ## UT Formula HTML Prototype Behavior
 

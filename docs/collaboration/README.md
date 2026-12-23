@@ -4,7 +4,7 @@ Editable workshop and review materials for inspectors, analysts, engineering rev
 
 ## Current application baseline
 
-The current Flutter app (version `v1.0.0`) provides Flaw Acceptance, UT, PAUT, TOFD, and Validation Block Designer modules. Phone navigation uses bottom navigation with TOFD and Validation Block Designer available from **More**; focused workflow sections reduce page-level scrolling. The app-bar info icon opens the engineering-status disclosure. The app is based on the HTML reference and its calculations are not independently approved engineering criteria. The Flutter Validation Block view is interactive but does not currently export SVG, PNG, or PDF.
+The current Flutter app (version `v1.0.1`) provides Flaw Acceptance, UT, PAUT, TOFD, and Validation Block Designer modules. Phone navigation uses bottom navigation with TOFD and Validation Block Designer available from **More**; focused workflow sections reduce page-level scrolling. The app-bar info icon opens the engineering-status disclosure. The app is based on the HTML reference and its calculations are not independently approved engineering criteria. The Flutter Validation Block view is interactive but does not currently export SVG, PNG, or PDF.
 
 Product Owned By: Jigar Mehta; Authored By: Nebulus Softwares
 

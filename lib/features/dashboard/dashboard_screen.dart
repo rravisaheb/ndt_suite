@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:ndt_suite/features/dashboard/module_catalog.dart';
+import 'package:ndt_suite/features/code_references/presentation/code_reference_tables_screen.dart';
 import 'package:ndt_suite/features/flaw_acceptance/presentation/flaw_acceptance_screen.dart';
 import 'package:ndt_suite/features/paut/presentation/paut_calculator_screen.dart';
 import 'package:ndt_suite/features/tofd/presentation/tofd_calculator_screen.dart';
@@ -10,7 +11,7 @@ import 'package:ndt_suite/shared/presentation/engineering_status_button.dart';
 const _navy = Color(0xFF0B1324);
 const _blue = Color(0xFF2563EB);
 const _slate = Color(0xFF475569);
-const _appVersion = 'v1.0.0';
+const _appVersion = 'v1.0.1';
 
 class DashboardScreen extends StatefulWidget {
   const DashboardScreen({super.key});
@@ -131,6 +132,8 @@ class _DashboardScreenState extends State<DashboardScreen> {
                     ? const TofdCalculatorScreen()
                     : _selectedIndex == 5
                     ? const ValidationBlockDesignerScreen()
+                    : _selectedIndex == 6
+                    ? const CodeReferenceTablesScreen()
                     : _ModulePage(
                         module: moduleCatalog[_selectedIndex - 1],
                         onBackToOverview: () => _selectDestination(0),
@@ -177,6 +180,14 @@ class _DashboardScreenState extends State<DashboardScreen> {
                 onTap: () {
                   Navigator.of(sheetContext).pop();
                   _selectDestination(5);
+                },
+              ),
+              ListTile(
+                leading: const Icon(Icons.table_chart_outlined),
+                title: const Text('Code Reference Tables'),
+                onTap: () {
+                  Navigator.of(sheetContext).pop();
+                  _selectDestination(6);
                 },
               ),
             ],
@@ -289,6 +300,11 @@ const _destinations = <NavigationRailDestination>[
     selectedIcon: Icon(Icons.architecture),
     label: Text('Block CAD'),
   ),
+  NavigationRailDestination(
+    icon: Icon(Icons.table_chart_outlined),
+    selectedIcon: Icon(Icons.table_chart),
+    label: Text('Code Tables'),
+  ),
 ];
 
 class _NavigationList extends StatelessWidget {
@@ -346,6 +362,11 @@ class _NavigationList extends StatelessWidget {
           icon: Icons.architecture_outlined,
           title: 'Validation Block Designer',
           index: 5,
+        ),
+        _navigationTile(
+          icon: Icons.table_chart_outlined,
+          title: 'Code Reference Tables',
+          index: 6,
         ),
       ],
     );

@@ -2,7 +2,7 @@
 
 [![Android build](https://github.com/rravisaheb/ndt_suite/actions/workflows/android.yml/badge.svg)](https://github.com/rravisaheb/ndt_suite/actions/workflows/android.yml)
 
-Cross-platform Flutter application for NDT flaw acceptance, UT/PAUT/TOFD calculations, and validation block design. The Home screen displays version `v1.0.0`, matching the current `pubspec.yaml` version.
+Cross-platform Flutter application for NDT flaw acceptance, UT/PAUT/TOFD calculations, and validation block design. The Home screen displays version `v1.0.1`, matching the current `pubspec.yaml` version.
 
 **Product Owned By:** Jigar Mehta | **Authored By:** Nebulus Softwares
 
@@ -42,7 +42,7 @@ Use the [stakeholder collaboration pack](docs/collaboration/README.md) and its e
 
 - Download the latest tagged APK from [GitHub Releases](https://github.com/rravisaheb/ndt_suite/releases/latest).
 - Download APKs from individual builds in [GitHub Actions](https://github.com/rravisaheb/ndt_suite/actions): open a successful run and download the `ndt-suite-apk` artifact. Build artifacts are retained for 30 days.
-- To publish a release, push a version tag matching the app version, such as `v1.0.0`. The workflow runs analysis and tests, builds the APK, and attaches it to the GitHub Release.
+- To publish a release, push a version tag matching the app version, such as `v1.0.1`. The workflow runs analysis and tests, builds the APK, and attaches it to the GitHub Release.
 
 CI release APKs use the default debug signing configuration and are for testing only. Configure a protected release keystore before distributing production builds.
 

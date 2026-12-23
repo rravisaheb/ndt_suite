@@ -5,22 +5,26 @@ import 'package:ndt_suite/features/validation_block/domain/validation_block_desi
 void main() {
   const designer = ValidationBlockDesigner();
 
-  test('matches the B31 one-side sample sizes and block fit', () {
+  test('matches the blueprint sizing heuristics and block fit', () {
     final calculation = designer.evaluate(_defaultInput());
     final design = calculation.design!;
 
-    expect(design.flawSizes.surfaceHeightMm, closeTo(1.397, 1e-9));
-    expect(design.flawSizes.surfaceLengthMm, closeTo(5.588, 1e-9));
-    expect(design.flawSizes.subsurfaceHeightMm, closeTo(3.9624, 1e-9));
-    expect(design.flawSizes.subsurfaceLengthMm, closeTo(7.9248, 1e-9));
+    expect(design.flawSizes.surfaceHeightMm, 2);
+    expect(design.flawSizes.surfaceLengthMm, 12);
+    expect(design.flawSizes.subsurfaceHeightMm, 2.5);
+    expect(design.flawSizes.subsurfaceLengthMm, 15);
+    expect(design.qualification.minimumThicknessMm, 12.4);
+    expect(design.qualification.maximumThicknessMm, 38.4);
+    expect(design.qualification.pautSdhDiameterMm, 3.2);
+    expect(design.qualification.tofdSdhDiameterMm, 3);
     expect(design.groove.fillHeightMm, closeTo(19.4, 1e-12));
     expect(design.groove.odWidthMm, greaterThan(23));
     expect(design.placedFlaws, hasLength(6));
     expect(design.placedFlaws.first.startXMm, 50);
     expect(design.placedFlaws.last.endXMm, lessThan(400));
-    expect(design.minimumRequiredLengthMm, closeTo(363.2016, 1e-8));
+    expect(design.minimumRequiredLengthMm, 398);
     expect(design.lengthFits, isTrue);
-    expect(design.autoFitLengthMm, 370);
+    expect(design.autoFitLengthMm, 400);
     expect(design.autoFitWidthMm, 220);
   });
 
@@ -49,24 +53,16 @@ void main() {
     );
   });
 
-  test('uses Division 2 sample sizes and thickness interpolation behavior', () {
-    final at350 = designer
-        .evaluate(
-          _defaultInput(code: FlawEvaluationMode.div2, thicknessMm: 350),
-        )
-        .design!
-        .flawSizes;
-    final at450 = designer
-        .evaluate(
-          _defaultInput(code: FlawEvaluationMode.div2, thicknessMm: 450),
-        )
+  test('uses API 650 CAD sizing defaults for that selected code', () {
+    final sizes = designer
+        .evaluate(_defaultInput(code: FlawEvaluationMode.api650))
         .design!
         .flawSizes;
 
-    expect(at350.surfaceHeightMm, closeTo(10.0, 1e-9));
-    expect(at350.subsurfaceHeightMm, closeTo(23.6, 1e-9));
-    expect(at450.surfaceHeightMm, closeTo(10.1, 1e-9));
-    expect(at450.subsurfaceHeightMm, closeTo(23.2, 1e-9));
+    expect(sizes.surfaceHeightMm, 2.5);
+    expect(sizes.surfaceLengthMm, 12);
+    expect(sizes.subsurfaceHeightMm, 4);
+    expect(sizes.subsurfaceLengthMm, 16);
   });
 
   test(
@@ -112,21 +108,16 @@ void main() {
     },
   );
 
-  test('rejects invalid dimensions and unsupported acceptance modes', () {
+  test('rejects invalid dimensions', () {
     final invalidThickness = designer.evaluate(_defaultInput(thicknessMm: 5));
-    final unsupportedCode = designer.evaluate(
-      _defaultInput(code: FlawEvaluationMode.api650),
-    );
 
     expect(invalidThickness.design, isNull);
     expect(invalidThickness.error, contains('Thickness'));
-    expect(unsupportedCode.design, isNull);
-    expect(unsupportedCode.error, contains('B31 and Division 2'));
   });
 }
 
 ValidationBlockInput _defaultInput({
-  FlawEvaluationMode code = FlawEvaluationMode.b31,
+  FlawEvaluationMode code = FlawEvaluationMode.b31_3,
   ValidationBlockGeometry geometry = ValidationBlockGeometry.flatPlate,
   ValidationBlockAccess access = ValidationBlockAccess.oneSide,
   double thicknessMm = 25.4,
@@ -175,7 +166,7 @@ List<ValidationBlockFlawInput> _oneSideFlaws() => const [
     type: ValidationBlockFlawType.od,
     side: ValidationBlockGrooveSide.near,
     subsurfaceDepthMm: 8,
-    spacingAfterMm: 45,
+    spacingAfterMm: 44,
   ),
   ValidationBlockFlawInput(
     id: 'D2',
@@ -183,7 +174,7 @@ List<ValidationBlockFlawInput> _oneSideFlaws() => const [
     type: ValidationBlockFlawType.od,
     side: ValidationBlockGrooveSide.far,
     subsurfaceDepthMm: 8,
-    spacingAfterMm: 45,
+    spacingAfterMm: 44,
   ),
   ValidationBlockFlawInput(
     id: 'D3',
@@ -191,7 +182,7 @@ List<ValidationBlockFlawInput> _oneSideFlaws() => const [
     type: ValidationBlockFlawType.subsurface,
     side: ValidationBlockGrooveSide.near,
     subsurfaceDepthMm: 8,
-    spacingAfterMm: 45,
+    spacingAfterMm: 44,
   ),
   ValidationBlockFlawInput(
     id: 'D4',
@@ -199,7 +190,7 @@ List<ValidationBlockFlawInput> _oneSideFlaws() => const [
     type: ValidationBlockFlawType.subsurface,
     side: ValidationBlockGrooveSide.far,
     subsurfaceDepthMm: 13,
-    spacingAfterMm: 45,
+    spacingAfterMm: 44,
   ),
   ValidationBlockFlawInput(
     id: 'D5',
@@ -207,7 +198,7 @@ List<ValidationBlockFlawInput> _oneSideFlaws() => const [
     type: ValidationBlockFlawType.id,
     side: ValidationBlockGrooveSide.near,
     subsurfaceDepthMm: 8,
-    spacingAfterMm: 45,
+    spacingAfterMm: 44,
   ),
   ValidationBlockFlawInput(
     id: 'D6',

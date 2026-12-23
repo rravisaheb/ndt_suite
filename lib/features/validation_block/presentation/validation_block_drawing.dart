@@ -55,7 +55,7 @@ class ValidationBlockDrawingPainter extends CustomPainter {
     _drawRect(canvas, const Rect.fromLTWH(20, 20, 1200, 32), _ink);
     _drawText(
       canvas,
-      'VALIDATION BLOCK FABRICATION SKETCH — ${blockId.toUpperCase()} '
+      'DRAFT — VALIDATION BLOCK SKETCH — ${blockId.toUpperCase()} '
       '(${_accessLabel()})',
       34,
       40,
@@ -933,9 +933,12 @@ class ValidationBlockDrawingPainter extends CustomPainter {
     _titleValue(
       canvas,
       'GOVERNING CODE',
-      input.code == FlawEvaluationMode.b31
-          ? 'ASME B31.1 / B31.3'
-          : 'ASME Sec. VIII Div. 2',
+      switch (input.code) {
+        FlawEvaluationMode.b31_1 => 'ASME B31.1 App. O',
+        FlawEvaluationMode.b31_3 => 'ASME B31.3 App. R',
+        FlawEvaluationMode.div2 => 'ASME Sec. VIII Div. 2',
+        FlawEvaluationMode.api650 => 'API 650 Annex U',
+      },
       778,
       1002,
       661,

@@ -10,7 +10,7 @@ void main() {
     await tester.pumpWidget(const NdtEngineeringApp());
 
     expect(find.text('NDT Engineering Suite'), findsOneWidget);
-    expect(find.text('v1.0.0'), findsOneWidget);
+    expect(find.text('v1.0.1'), findsOneWidget);
     expect(find.text('Engineering modules'), findsOneWidget);
     expect(find.text('Flaw Acceptance'), findsOneWidget);
     expect(find.text('UT Calculators'), findsOneWidget);
@@ -173,7 +173,10 @@ void main() {
     expect(find.text('1. Validation Block & Access Mode'), findsOneWidget);
     expect(find.text('2. Custom Weld Groove Design'), findsOneWidget);
     expect(find.text('3. Reflector Spacing & Depths'), findsOneWidget);
-    expect(find.text('4-view CAD fabrication sketch'), findsOneWidget);
+    expect(
+      find.text('4-view draft drawing — not for fabrication'),
+      findsOneWidget,
+    );
     expect(
       find.byWidgetPredicate(
         (widget) =>
@@ -197,18 +200,17 @@ void main() {
     await tester.tap(find.text('Open flaw acceptance'));
     await tester.pumpAndSettle();
 
-    expect(find.text('REJECT'), findsOneWidget);
+    expect(find.text('ACCEPT'), findsOneWidget);
     expect(find.text('Evaluation'), findsOneWidget);
     expect(find.text('Weld wall cross-section'), findsNothing);
 
-    await tester.enterText(find.byType(TextField).at(1), '4.0');
+    await tester.enterText(find.byType(TextField).at(3), '6.0');
     await tester.pumpAndSettle();
-    expect(find.text('ACCEPT'), findsOneWidget);
+    expect(find.text('REJECT'), findsOneWidget);
 
     await tester.enterText(find.byType(TextField).first, '0');
     await tester.pumpAndSettle();
-    expect(find.textContaining('positive numbers'), findsOneWidget);
-    expect(find.text('ACCEPT'), findsNothing);
+    expect(find.textContaining('must be positive'), findsOneWidget);
     expect(find.text('REJECT'), findsNothing);
   });
 
@@ -267,18 +269,20 @@ void main() {
 
       await tester.tap(find.byKey(const ValueKey('phone-nav-flaw')));
       await tester.pumpAndSettle();
-      expect(find.byType(TextField), findsNWidgets(4));
-      expect(find.text('REJECT'), findsOneWidget);
+      expect(find.byType(TextField), findsNWidgets(6));
+      expect(find.text('ACCEPT'), findsOneWidget);
       expect(find.text('Evaluation'), findsOneWidget);
       expect(find.text('Sketch'), findsNothing);
       expect(find.text('Weld wall cross-section'), findsNothing);
       final flawFieldRects = List.generate(
-        4,
+        6,
         (index) => tester.getRect(find.byType(TextField).at(index)),
       );
       expect(flawFieldRects[0].top, flawFieldRects[1].top);
       expect(flawFieldRects[2].top, flawFieldRects[3].top);
+      expect(flawFieldRects[4].top, flawFieldRects[5].top);
       expect(flawFieldRects[0].top, lessThan(flawFieldRects[2].top));
+      expect(flawFieldRects[2].top, lessThan(flawFieldRects[4].top));
     },
   );
 
@@ -322,6 +326,14 @@ void main() {
     await tester.tap(find.text('Reflectors'));
     await tester.pumpAndSettle();
     expect(find.text('D1'), findsWidgets);
+    await tester.ensureVisible(find.text('Add reflector'));
+    await tester.tap(find.text('Add reflector'));
+    await tester.pumpAndSettle();
+    expect(find.text('D7'), findsWidgets);
+    await tester.ensureVisible(find.byTooltip('Remove D7'));
+    await tester.tap(find.byTooltip('Remove D7'));
+    await tester.pumpAndSettle();
+    expect(find.text('D7'), findsNothing);
 
     await tester.tap(find.text('Drawing'));
     await tester.pumpAndSettle();
@@ -333,5 +345,30 @@ void main() {
       ),
       findsOneWidget,
     );
+  });
+
+  testWidgets('opens blueprint code reference tables from More', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(390, 844);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    await tester.pumpWidget(const NdtEngineeringApp());
+
+    await tester.tap(find.byKey(const ValueKey('phone-nav-more')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Code Reference Tables').last);
+    await tester.pumpAndSettle();
+    expect(find.text('Code Reference Tables'), findsOneWidget);
+    expect(find.textContaining('not independently verified'), findsOneWidget);
+    await tester.ensureVisible(
+      find.text('API 650 Annex U — Table U.1a (mm)'),
+    );
+    await tester.tap(find.text('API 650 Annex U — Table U.1a (mm)'));
+    await tester.pumpAndSettle();
+    expect(find.text('40–<44'), findsOneWidget);
+    expect(find.text('150'), findsOneWidget);
   });
 }

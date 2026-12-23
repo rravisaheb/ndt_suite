@@ -29,6 +29,26 @@ void main() {
     expect(invalid.error, isNotNull);
   });
 
+  test('matches workbook two-thirds and full-thickness focus examples', () {
+    final twoThirds = service.calculatePcs(
+      const TofdPcsInput(
+        thicknessMm: 25.4,
+        probeAngleDegrees: 60,
+        focusFraction: 2 / 3,
+      ),
+    );
+    final fullThickness = service.calculatePcs(
+      const TofdPcsInput(
+        thicknessMm: 25.4,
+        probeAngleDegrees: 60,
+        focusFraction: 1,
+      ),
+    );
+
+    expect(twoThirds.value!.optimalPcsMm, closeTo(58.66, 0.01));
+    expect(fullThickness.value!.optimalPcsMm, closeTo(87.99, 0.01));
+  });
+
   test('calculates expected transit times and tip depths', () {
     final calculation = service.calculateSizing(
       const TofdSizingInput(

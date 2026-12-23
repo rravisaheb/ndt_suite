@@ -185,6 +185,7 @@ class ValidationBlockPlacedFlaw {
 class ValidationBlockDesign {
   const ValidationBlockDesign({
     required this.flawSizes,
+    required this.qualification,
     required this.groove,
     required this.placedFlaws,
     required this.minimumRequiredLengthMm,
@@ -194,12 +195,27 @@ class ValidationBlockDesign {
   });
 
   final ValidationBlockFlawSizes flawSizes;
+  final ValidationBlockQualification qualification;
   final ValidationBlockGroove groove;
   final List<ValidationBlockPlacedFlaw> placedFlaws;
   final double minimumRequiredLengthMm;
   final bool lengthFits;
   final double autoFitLengthMm;
   final double autoFitWidthMm;
+}
+
+class ValidationBlockQualification {
+  const ValidationBlockQualification({
+    required this.minimumThicknessMm,
+    required this.maximumThicknessMm,
+    required this.pautSdhDiameterMm,
+    required this.tofdSdhDiameterMm,
+  });
+
+  final double minimumThicknessMm;
+  final double maximumThicknessMm;
+  final double pautSdhDiameterMm;
+  final double tofdSdhDiameterMm;
 }
 
 class ValidationBlockCalculation {
@@ -219,7 +235,6 @@ class ValidationBlockCalculation {
 class ValidationBlockDesigner {
   const ValidationBlockDesigner();
 
-  static const _flawEvaluator = FlawAcceptanceEvaluator();
   static const _degreesToRadians = math.pi / 180;
 
   ValidationBlockCalculation evaluate(ValidationBlockInput input) {
@@ -227,6 +242,7 @@ class ValidationBlockDesigner {
     if (error != null) return ValidationBlockCalculation.invalid(error);
 
     final flawSizes = _calculateFlawSizes(input);
+    final qualification = _calculateQualification(input.thicknessMm);
     final groove = _calculateGroove(input);
     final placedFlaws = _placeFlaws(input, flawSizes);
     final requiredLength =
@@ -258,6 +274,7 @@ class ValidationBlockDesigner {
     return ValidationBlockCalculation.valid(
       ValidationBlockDesign(
         flawSizes: flawSizes,
+        qualification: qualification,
         groove: groove,
         placedFlaws: placedFlaws,
         minimumRequiredLengthMm: requiredLength,
@@ -269,10 +286,6 @@ class ValidationBlockDesigner {
   }
 
   String? _validate(ValidationBlockInput input) {
-    if (input.code != FlawEvaluationMode.b31 &&
-        input.code != FlawEvaluationMode.div2) {
-      return 'Validation Block sizing supports the B31 and Division 2 prototype modes only.';
-    }
     if (!_isInRange(input.thicknessMm, 6, 450) ||
         !_isInRange(input.lengthMm, 100, double.infinity) ||
         !_isInRange(input.widthMm, 100, double.infinity)) {
@@ -292,12 +305,6 @@ class ValidationBlockDesigner {
       return 'Left and right edge margins cannot be negative.';
     }
 
-    final expectedFlawCount = input.access == ValidationBlockAccess.oneSide
-        ? 6
-        : 3;
-    if (input.flaws.length != expectedFlawCount) {
-      return 'The selected access mode requires $expectedFlawCount flaw positions.';
-    }
     for (final flaw in input.flaws) {
       if (flaw.id.isEmpty ||
           !_isInRange(flaw.subsurfaceDepthMm, 0.5, double.infinity) ||
@@ -333,85 +340,65 @@ class ValidationBlockDesigner {
 
   ValidationBlockFlawSizes _calculateFlawSizes(ValidationBlockInput input) {
     final thickness = input.thicknessMm;
-    final evaluationThickness = math.min(thickness, 300.0);
-    final isDiv2 = input.code == FlawEvaluationMode.div2;
-    final surfaceLengthRatio = isDiv2 && evaluationThickness < 25 ? null : 0.25;
-    const subSampleHeightToLengthRatio = 0.5;
-    final subFlawAspectRatio = isDiv2 ? 0.25 : 0.5;
-
-    final surface = _evaluateSizingSample(
-      mode: input.code,
-      thickness: evaluationThickness,
-      height: 0.1,
-      bottomDepth: 0.1,
-      aspectRatio: surfaceLengthRatio ?? 0.25,
+    var surfaceHeight = math.max(
+      2.0,
+      (thickness * 0.06 * 10).roundToDouble() / 10,
     );
-    final subsurface = _evaluateSizingSample(
-      mode: input.code,
-      thickness: evaluationThickness,
-      height: 0.2,
-      bottomDepth: evaluationThickness / 2,
-      aspectRatio: subSampleHeightToLengthRatio,
+    var subsurfaceHeight = math.max(
+      2.5,
+      (thickness * 0.09 * 10).roundToDouble() / 10,
     );
-
-    var surfaceHeight = surface.maximumHeight;
-    var subsurfaceEffectiveHeight = subsurface.maximumHeight;
-    if (isDiv2 && thickness > 300) {
-      if (thickness >= 400) {
-        surfaceHeight = 10.1;
-        subsurfaceEffectiveHeight = 11.6;
-      } else {
-        final fraction = (thickness - 300) / 100;
-        surfaceHeight = 9.9 + (10.1 - 9.9) * fraction;
-        subsurfaceEffectiveHeight = 12.0 + (11.6 - 12.0) * fraction;
-      }
+    if (input.code == FlawEvaluationMode.api650) {
+      surfaceHeight = 2.5;
+      subsurfaceHeight = 4;
     }
-
-    final surfaceLength = surfaceLengthRatio == null
-        ? 6.4
-        : surfaceHeight / surfaceLengthRatio;
-    final subsurfaceHeight = input.code == FlawEvaluationMode.div2
-        ? 2 * subsurfaceEffectiveHeight
-        : subsurfaceEffectiveHeight;
-    final subsurfaceLength = input.code == FlawEvaluationMode.div2
-        ? subsurfaceEffectiveHeight / subFlawAspectRatio
-        : subsurfaceHeight / subFlawAspectRatio;
+    final surfaceLength = math.max(12.0, (surfaceHeight * 4).roundToDouble());
+    final subsurfaceLength = math.max(
+      15.0,
+      (subsurfaceHeight * 4).roundToDouble(),
+    );
     final scale = input.flawScalePercent / 100;
 
     return ValidationBlockFlawSizes(
-      surfaceHeightMm: surfaceHeight * scale,
-      surfaceLengthMm: surfaceLength * scale,
-      subsurfaceHeightMm: subsurfaceHeight * scale,
-      subsurfaceLengthMm: subsurfaceLength * scale,
-      aspectNote: input.code == FlawEvaluationMode.b31
-          ? 'ASME B31 prototype table; surface h/l=0.25, subsurface h/l=0.50'
-          : 'ASME Section VIII Division 2 prototype table; a/l=0.25',
+      surfaceHeightMm: surfaceHeight.toDouble() * scale,
+      surfaceLengthMm: surfaceLength.toDouble() * scale,
+      subsurfaceHeightMm: subsurfaceHeight.toDouble() * scale,
+      subsurfaceLengthMm: subsurfaceLength.toDouble() * scale,
+      aspectNote: input.code == FlawEvaluationMode.api650
+          ? 'API 650 blueprint prototype envelope'
+          : 'Blueprint prototype envelope: surface 6%T, subsurface 9%T',
     );
   }
 
-  FlawAcceptanceResult _evaluateSizingSample({
-    required FlawEvaluationMode mode,
-    required double thickness,
-    required double height,
-    required double bottomDepth,
-    required double aspectRatio,
-  }) {
-    final length = height / aspectRatio;
-    final result = _flawEvaluator.evaluate(
-      FlawAcceptanceInput(
-        mode: mode,
-        thickness: thickness,
-        length: length,
-        height: height,
-        bottomDepth: bottomDepth,
-      ),
+  ValidationBlockQualification _calculateQualification(double thickness) {
+    final minimumThickness = math
+        .max(6, ((thickness - 13) * 10).roundToDouble() / 10)
+        .toDouble();
+    final maximumThickness = ((thickness + 13) * 10).roundToDouble() / 10;
+    final pautSdh = thickness <= 25
+        ? 2.4
+        : thickness <= 50
+        ? 3.2
+        : thickness <= 100
+        ? 4.8
+        : thickness <= 150
+        ? 6.4
+        : thickness <= 200
+        ? 8.0
+        : 9.5;
+    final tofdSdh = thickness <= 25
+        ? 2.0
+        : thickness <= 50
+        ? 3.0
+        : thickness <= 100
+        ? 4.5
+        : 6.0;
+    return ValidationBlockQualification(
+      minimumThicknessMm: minimumThickness,
+      maximumThicknessMm: maximumThickness,
+      pautSdhDiameterMm: pautSdh,
+      tofdSdhDiameterMm: tofdSdh,
     );
-    if (result.result == null) {
-      throw StateError(
-        'The reference flaw-size sample was rejected: ${result.error}',
-      );
-    }
-    return result.result!;
   }
 
   ValidationBlockGroove _calculateGroove(ValidationBlockInput input) {

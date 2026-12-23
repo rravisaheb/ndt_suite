@@ -20,13 +20,13 @@ class _ValidationBlockDesignerScreenState
     extends State<ValidationBlockDesignerScreen> {
   final _designer = const ValidationBlockDesigner();
   final _sheetKey = GlobalKey();
-  final _thickness = TextEditingController(text: '25.4');
-  final _length = TextEditingController(text: '450');
-  final _width = TextEditingController(text: '250');
+  final _thickness = TextEditingController(text: '40');
+  final _length = TextEditingController(text: '400');
+  final _width = TextEditingController(text: '300');
   final _pipeOd = TextEditingController(text: '273.1');
   final _leftMargin = TextEditingController(text: '50');
   final _rightMargin = TextEditingController(text: '50');
-  final _uniformSpacing = TextEditingController(text: '45');
+  final _uniformSpacing = TextEditingController(text: '44');
   final _rootGap = TextEditingController(text: '3.0');
   final _rootFace = TextEditingController(text: '2.0');
   final _hotPassHeight = TextEditingController(text: '4.0');
@@ -38,14 +38,14 @@ class _ValidationBlockDesignerScreenState
   final _rightFillAngle = TextEditingController(text: '10.0');
   final _capHeight = TextEditingController(text: '2.0');
   final _idPenetration = TextEditingController(text: '1.0');
-  final _blockId = TextEditingController(text: 'VAL-BLK-1S-01');
+  final _blockId = TextEditingController(text: 'VB-PAUT-TOFD-01');
   final _drawingNumber = TextEditingController(text: 'PAUT-VB-2026-001');
-  final _material = TextEditingController(text: 'SA-106 Gr.B / SA-312 TP304');
-  final _preparedBy = TextEditingController(text: 'Engineering Reviewer');
+  final _material = TextEditingController(text: 'SA-516 Gr.70 (P-No.1)');
+  final _preparedBy = TextEditingController();
 
   late final List<_FlawDraft> _oneSideFlaws = _defaultOneSideFlaws();
   late final List<_FlawDraft> _twoSideFlaws = _defaultTwoSideFlaws();
-  FlawEvaluationMode _code = FlawEvaluationMode.b31;
+  FlawEvaluationMode _code = FlawEvaluationMode.div2;
   ValidationBlockGeometry _geometry = ValidationBlockGeometry.flatPlate;
   ValidationBlockAccess _access = ValidationBlockAccess.oneSide;
   ValidationBlockGrooveSymmetry _symmetry =
@@ -148,6 +148,41 @@ class _ValidationBlockDesignerScreenState
     });
   }
 
+  void _addFlaw() {
+    final flaws = _currentFlaws;
+    final ids = flaws.map((flaw) => flaw.id).toSet();
+    var next = flaws.length + 1;
+    while (ids.contains('D$next')) {
+      next++;
+    }
+    _changed(() {
+      flaws.add(
+        _FlawDraft(
+          id: 'D$next',
+          active: true,
+          type: ValidationBlockFlawType.subsurface,
+          side: ValidationBlockGrooveSide.centerline,
+          depth: _number(_thickness) / 2,
+          spacing: 44,
+        ),
+      );
+      _mobileFlawIndex = flaws.length - 1;
+    });
+  }
+
+  void _removeFlaw(int index) {
+    if (_currentFlaws.length <= 1) return;
+    final flaws = _currentFlaws;
+    final removed = flaws[index];
+    _changed(() {
+      flaws.removeAt(index);
+      _mobileFlawIndex = _mobileFlawIndex.clamp(0, flaws.length - 1);
+    });
+    for (final controller in removed.controllers) {
+      controller.dispose();
+    }
+  }
+
   void _autoFit() {
     _recalculate();
     final design = _calculation.design;
@@ -163,8 +198,8 @@ class _ValidationBlockDesignerScreenState
       _access = access;
       _mobileFlawIndex = 0;
       _blockId.text = access == ValidationBlockAccess.oneSide
-          ? 'VAL-BLK-1S-01'
-          : 'VAL-BLK-2S-01';
+          ? 'VB-PAUT-TOFD-01'
+          : 'VB-PAUT-TOFD-02';
     });
   }
 
@@ -283,7 +318,7 @@ class _ValidationBlockDesignerScreenState
 
   Widget _buildBlockCard() => _cadCard(
     title: '1. Validation Block & Access Mode',
-    subtitle: 'One-side: six reflectors · Two-side: three reflectors',
+    subtitle: 'Choose access mode, then add or remove reflectors as needed.',
     trailing: TextButton.icon(
       onPressed: _autoFit,
       icon: const Icon(Icons.fit_screen, size: 18),
@@ -312,12 +347,17 @@ class _ValidationBlockDesignerScreenState
                   label: 'Governing code',
                   value: _code,
                   values: const [
-                    FlawEvaluationMode.b31,
+                    FlawEvaluationMode.b31_1,
+                    FlawEvaluationMode.b31_3,
                     FlawEvaluationMode.div2,
+                    FlawEvaluationMode.api650,
                   ],
-                  labelFor: (value) => value == FlawEvaluationMode.b31
-                      ? 'ASME B31.1 / B31.3 App. R'
-                      : 'ASME Section VIII Div. 2',
+                  labelFor: (value) => switch (value) {
+                    FlawEvaluationMode.b31_1 => 'ASME B31.1 App. O',
+                    FlawEvaluationMode.b31_3 => 'ASME B31.3 App. R',
+                    FlawEvaluationMode.div2 => 'ASME Section VIII Div. 2',
+                    FlawEvaluationMode.api650 => 'API 650 Annex U',
+                  },
                   onChanged: (value) => _changed(() => _code = value ?? _code),
                 ),
               ),
@@ -351,6 +391,8 @@ class _ValidationBlockDesignerScreenState
           _numberField('Length L', 'mm', _length),
           _numberField('Width W', 'mm', _width),
         ]),
+        const SizedBox(height: 8),
+        _qualificationNote(),
         const Divider(height: 24),
         Row(
           children: [
@@ -396,6 +438,21 @@ class _ValidationBlockDesignerScreenState
       ],
     ),
   );
+
+  Widget _qualificationNote() {
+    final qualification = _calculation.design?.qualification;
+    if (qualification == null) return const SizedBox.shrink();
+    return _CadMessage(
+      message:
+          'Blueprint prototype qualification: '
+          '${qualification.minimumThicknessMm.toStringAsFixed(1)}–'
+          '${qualification.maximumThicknessMm.toStringAsFixed(1)} mm '
+          '(T ± 13 mm). Calibration SDH: PAUT Ø'
+          '${qualification.pautSdhDiameterMm.toStringAsFixed(1)} mm; TOFD Ø'
+          '${qualification.tofdSdhDiameterMm.toStringAsFixed(1)} mm.',
+      error: false,
+    );
+  }
 
   Widget _buildGrooveCard() {
     final groove = _calculation.design?.groove;
@@ -508,6 +565,12 @@ class _ValidationBlockDesignerScreenState
             label: const Text('Apply spacing to all'),
           ),
           const SizedBox(height: 8),
+          OutlinedButton.icon(
+            onPressed: _addFlaw,
+            icon: const Icon(Icons.add),
+            label: const Text('Add reflector'),
+          ),
+          const SizedBox(height: 8),
           _fieldGrid([
             _numberField('Left edge margin', 'mm', _leftMargin),
             _numberField('Right edge margin', 'mm', _rightMargin),
@@ -564,6 +627,13 @@ class _ValidationBlockDesignerScreenState
                   fontWeight: FontWeight.w700,
                 ),
               ),
+            ),
+            IconButton(
+              tooltip: 'Remove ${flaw.id}',
+              onPressed: _currentFlaws.length > 1
+                  ? () => _removeFlaw(index)
+                  : null,
+              icon: const Icon(Icons.delete_outline),
             ),
           ],
         ),
@@ -656,11 +726,11 @@ class _ValidationBlockDesignerScreenState
       children: [
         Row(
           children: [
-            const Icon(Icons.check_circle, size: 16, color: Color(0xFF059669)),
+            const Icon(Icons.description_outlined, size: 16, color: _cadMuted),
             const SizedBox(width: 8),
             const Expanded(
               child: Text(
-                '4-view CAD fabrication sketch',
+                '4-view draft drawing — not for fabrication',
                 style: TextStyle(color: _cadInk, fontWeight: FontWeight.w800),
               ),
             ),
@@ -883,7 +953,7 @@ List<_FlawDraft> _defaultOneSideFlaws() => [
     type: ValidationBlockFlawType.od,
     side: ValidationBlockGrooveSide.near,
     depth: 8,
-    spacing: 45,
+    spacing: 44,
   ),
   _FlawDraft(
     id: 'D2',
@@ -891,7 +961,7 @@ List<_FlawDraft> _defaultOneSideFlaws() => [
     type: ValidationBlockFlawType.od,
     side: ValidationBlockGrooveSide.far,
     depth: 8,
-    spacing: 45,
+    spacing: 44,
   ),
   _FlawDraft(
     id: 'D3',
@@ -899,7 +969,7 @@ List<_FlawDraft> _defaultOneSideFlaws() => [
     type: ValidationBlockFlawType.subsurface,
     side: ValidationBlockGrooveSide.near,
     depth: 8,
-    spacing: 45,
+    spacing: 44,
   ),
   _FlawDraft(
     id: 'D4',
@@ -907,7 +977,7 @@ List<_FlawDraft> _defaultOneSideFlaws() => [
     type: ValidationBlockFlawType.subsurface,
     side: ValidationBlockGrooveSide.far,
     depth: 13,
-    spacing: 45,
+    spacing: 44,
   ),
   _FlawDraft(
     id: 'D5',
@@ -915,7 +985,7 @@ List<_FlawDraft> _defaultOneSideFlaws() => [
     type: ValidationBlockFlawType.id,
     side: ValidationBlockGrooveSide.near,
     depth: 8,
-    spacing: 45,
+    spacing: 44,
   ),
   _FlawDraft(
     id: 'D6',

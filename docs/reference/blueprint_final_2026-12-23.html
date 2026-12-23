@@ -1,0 +1,2294 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FlawCAD™ — NDT Validation Block CAD &amp; Flaw Acceptance Suite — Jigarbhai Mehta (PCN Level 3)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-app: #eef2f6;
+      --bg-card: #ffffff;
+      --border-subtle: #cbd5e1;
+      --text-main: #0f172a;
+      --text-muted: #475569;
+      --accent: #0f172a;
+      --primary: #1d4ed8;
+      --primary-hover: #1e40af;
+      --success: #047857;
+      --danger: #b91c1c;
+      --warn: #b45309;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: var(--bg-app);
+      color: var(--text-main);
+      line-height: 1.45;
+      overflow-x: hidden;
+    }
+
+    .app-header {
+      background: linear-gradient(135deg, #0b1324 0%, #162447 100%);
+      color: #fff;
+      padding: 12px 20px;
+      border-bottom: 3px solid #2563eb;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .brand-title { display: flex; align-items: center; gap: 10px; }
+    .brand-badge {
+      background: #2563eb; color: #fff; font-weight: 900; font-size: 13px;
+      padding: 4px 10px; border-radius: 6px; letter-spacing: 0.05em;
+    }
+    .brand-title h1 { font-size: 16px; font-weight: 800; letter-spacing: -0.01em; }
+    .brand-sub { font-size: 11px; color: #cbd5e1; font-weight: 500; }
+
+    .nav-tabs {
+      display: flex; flex-wrap: wrap; gap: 6px; background: #0f172a;
+      padding: 8px 20px; border-bottom: 1px solid #334155;
+    }
+    .tab-btn {
+      background: #1e293b; color: #cbd5e1; border: 1px solid #334155;
+      padding: 8px 15px; border-radius: 7px; font-size: 12.5px; font-weight: 700;
+      cursor: pointer; transition: all 0.15s ease;
+    }
+    .tab-btn:hover { background: #334155; color: #fff; }
+    .tab-btn.active {
+      background: #2563eb; color: #fff; border-color: #60a5fa;
+      box-shadow: 0 2px 8px rgba(37, 99, 235, 0.45);
+    }
+
+    .tab-pane { display: none; padding: 14px 18px 28px; max-width: 1840px; margin: 0 auto; }
+    .tab-pane.active { display: block; }
+
+    .cad-workspace {
+      display: grid; grid-template-columns: 440px 1fr; gap: 14px; align-items: start;
+    }
+    @media (max-width: 1200px) { .cad-workspace { grid-template-columns: 1fr; } }
+
+    .card {
+      background: var(--bg-card); border: 1px solid var(--border-subtle);
+      border-radius: 10px; padding: 13px 14px;
+      box-shadow: 0 1px 4px rgba(15, 23, 42, 0.06); margin-bottom: 12px;
+    }
+    .card-title {
+      font-size: 12px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.04em;
+      color: #0f172a; border-bottom: 1.5px solid #e2e8f0; padding-bottom: 6px; margin-bottom: 10px;
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    }
+
+    .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 7px; }
+
+    .field { display: flex; flex-direction: column; gap: 3px; }
+    .field label { font-size: 10.5px; font-weight: 700; color: #334155; }
+    .field input, .field select, .field textarea {
+      width: 100%; padding: 6px 8px; border: 1px solid #cbd5e1; border-radius: 6px;
+      font-size: 12px; font-family: inherit; color: #0f172a; background: #f8fafc;
+    }
+    .field input:focus, .field select:focus {
+      outline: none; border-color: #2563eb; background: #fff;
+      box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.15);
+    }
+
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      padding: 7px 12px; border-radius: 7px; font-size: 12px; font-weight: 700;
+      cursor: pointer; border: 1px solid transparent; transition: all 0.15s ease;
+    }
+    .btn-primary { background: #1d4ed8; color: #fff; }
+    .btn-primary:hover { background: #1e40af; }
+    .btn-dark { background: #0f172a; color: #fff; }
+    .btn-dark:hover { background: #1e293b; }
+    .btn-success { background: #047857; color: #fff; }
+    .btn-success:hover { background: #065f46; }
+    .btn-outline { background: #fff; color: #0f172a; border-color: #cbd5e1; }
+    .btn-outline:hover { background: #f1f5f9; border-color: #94a3b8; }
+    .btn-sm { padding: 4px 8px; font-size: 11px; border-radius: 5px; }
+
+    .check-row {
+      display: flex; align-items: center; gap: 7px; font-size: 11.5px; font-weight: 600;
+      color: #1e293b; cursor: pointer; user-select: none;
+    }
+    .check-row input[type="checkbox"] { width: 15px; height: 15px; accent-color: #1d4ed8; cursor: pointer; }
+
+    .region-card {
+      background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 7px; padding: 8px; margin-bottom: 7px;
+    }
+    .region-header {
+      display: flex; align-items: center; justify-content: space-between;
+      margin-bottom: 6px; font-size: 11px; font-weight: 800; color: #1e3a8a;
+    }
+
+    .defect-item {
+      background: #f8fafc; border: 1.5px solid #cbd5e1; border-radius: 8px;
+      padding: 8px; margin-bottom: 8px; transition: border-color 0.15s;
+    }
+    .defect-item.selected {
+      border-color: #2563eb; background: #eff6ff; box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.18);
+    }
+
+    .env-strip {
+      padding: 8px 10px; border-radius: 7px; font-size: 11.5px; font-weight: 700;
+      margin-bottom: 8px; border: 1px solid;
+    }
+    .env-pass { background: #ecfdf5; border-color: #6ee7b7; color: #065f46; }
+    .env-warn { background: #fffbeb; border-color: #fcd34d; color: #92400e; }
+
+    .cad-toolbar {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+      gap: 8px; background: #ffffff; border: 1px solid #cbd5e1; border-radius: 10px;
+      padding: 10px 14px; margin-bottom: 10px;
+    }
+    .cad-sheet-frame {
+      background: #1e293b; padding: 14px; border-radius: 10px; overflow-x: auto;
+      box-shadow: inset 0 2px 10px rgba(0, 0, 0, 0.35);
+    }
+    .cad-sheet-frame svg {
+      display: block; width: 100%; max-width: 1400px; height: auto; margin: 0 auto;
+      background: #ffffff; box-shadow: 0 6px 24px rgba(0, 0, 0, 0.45);
+    }
+
+    .ref-table { width: 100%; border-collapse: collapse; font-size: 11.5px; margin-top: 6px; }
+    .ref-table th {
+      background: #0f172a; color: #fff; padding: 7px 8px; text-align: center;
+      font-weight: 700; border: 1px solid #334155;
+    }
+    .ref-table td { padding: 6px 8px; border: 1px solid #cbd5e1; text-align: center; color: #0f172a; }
+    .ref-table tr:nth-child(even) td { background: #f8fafc; }
+
+    .verdict-box { border-radius: 9px; padding: 12px 14px; border: 2px solid; margin-top: 10px; }
+    .verdict-accept { background: #ecfdf5; border-color: #10b981; color: #064e3b; }
+    .verdict-reject { background: #fef2f2; border-color: #ef4444; color: #7f1d1d; }
+    .pill-accept {
+      background: #047857; color: #fff; font-weight: 800; font-size: 11px;
+      padding: 3px 9px; border-radius: 999px; display: inline-block;
+    }
+    .pill-reject {
+      background: #b91c1c; color: #fff; font-weight: 800; font-size: 11px;
+      padding: 3px 9px; border-radius: 999px; display: inline-block;
+    }
+
+    @media print {
+      body { background: #fff !important; }
+      .app-header, .nav-tabs, .left-controls, .cad-toolbar, .no-print { display: none !important; }
+      .tab-pane { display: block !important; padding: 0 !important; }
+      #tab-eval, #tab-tables { display: none !important; }
+      .cad-workspace { display: block !important; }
+      .cad-sheet-frame { background: #fff !important; padding: 0 !important; box-shadow: none !important; }
+      .cad-sheet-frame svg { max-width: 100% !important; box-shadow: none !important; }
+      @page { size: A4 landscape; margin: 6mm; }
+    }
+  </style>
+</head>
+<body>
+  <header class="app-header">
+    <div class="brand-title">
+      <span class="brand-badge">FlawCAD™</span>
+      <div>
+        <h1>NDT Validation &amp; Calibration Block CAD Designer + Multi-Code Flaw Acceptance Suite</h1>
+        <div class="brand-sub">ASME Sec. V Art. 4 (T-434 &amp; App. IX) • ASME Sec. VIII Div. 2 Part 7 • ASME B31.3 App. R • ASME B31.1 App. O • API 650 Annex U</div>
+      </div>
+    </div>
+    <div style="text-align:right;">
+      <div style="font-size:12px; font-weight:800; color:#f8fafc;">Prepared &amp; Audited by: Jigarbhai Mehta</div>
+      <div style="font-size:10.5px; color:#93c5fd; font-weight:600;">PCN Level 3 (UT / PAUT / TOFD / RT / MT / PT) • Batch A + B + C Final</div>
+    </div>
+  </header>
+
+  <nav class="nav-tabs">
+    <button class="tab-btn active" id="btn-tab-cad" onclick="switchTab('cad')">1. Validation &amp; Calibration Block CAD Designer</button>
+    <button class="tab-btn" id="btn-tab-eval" onclick="switchTab('eval')">2. Multi-Code Flaw Acceptance &amp; Multiple-Flaw Evaluator</button>
+    <button class="tab-btn" id="btn-tab-tables" onclick="switchTab('tables')">3. Audited Code Reference Tables (Sec. VIII Div. 2 / B31.3 / B31.1 / API 650)</button>
+  </nav>
+
+  <!-- TAB 1: CAD DESIGNER -->
+  <section id="tab-cad" class="tab-pane active">
+    <div class="cad-workspace">
+      <div class="left-controls">
+        <div class="card">
+          <div class="card-title">
+            <span>A. Block Mode, Code &amp; Title Block</span>
+            <button class="btn btn-sm btn-outline" onclick="loadDefaultBlockPreset()">Reset Preset</button>
+          </div>
+          <div class="grid-2" style="margin-bottom:8px;">
+            <div class="field">
+              <label>Block Purpose / Mode</label>
+              <select id="blockPurpose" onchange="onBlockPurposeChange()">
+                <option value="PAUT_TOFD_VAL" selected>PAUT / TOFD Validation (App. IX)</option>
+                <option value="UT_CAL_T434">Basic UT / PAUT Cal. Block (T-434.2)</option>
+                <option value="HYBRID_BOTH">Hybrid Validation + Cal. SDH</option>
+              </select>
+            </div>
+            <div class="field">
+              <label>Governing Construction Code</label>
+              <select id="cadCodeStd" onchange="onCadParamsChange()">
+                <option value="SEC8_DIV2" selected>ASME Sec. VIII Div. 2</option>
+                <option value="B31_3">ASME B31.3 App. R</option>
+                <option value="B31_1">ASME B31.1 App. O</option>
+                <option value="API_650">API 650 Annex U</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="grid-2" style="margin-bottom:8px;">
+            <div class="field">
+              <label>Block / Drawing ID</label>
+              <input type="text" id="blockId" value="VB-PAUT-TOFD-01" oninput="renderCAD()" />
+            </div>
+            <div class="field">
+              <label>Material / P-No. Spec</label>
+              <input type="text" id="blockMat" value="SA-516 Gr.70 (P-No.1)" oninput="renderCAD()" />
+            </div>
+          </div>
+
+          <div class="grid-2" style="margin-bottom:8px;">
+            <div class="field">
+              <label>Client / Project Ref.</label>
+              <input type="text" id="clientRef" value="ADNOC / EPC Validation" oninput="renderCAD()" />
+            </div>
+            <div class="field">
+              <label>Document / Procedure No.</label>
+              <input type="text" id="docNo" value="NDT-PAUT-VB-001 Rev.0" oninput="renderCAD()" />
+            </div>
+          </div>
+
+          <div class="grid-2" style="margin-bottom:8px;">
+            <div class="field">
+              <label>Prepared By</label>
+              <input type="text" id="prepBy" value="Jigarbhai Mehta" oninput="renderCAD()" />
+            </div>
+            <div class="field">
+              <label>Approved By (Level 3)</label>
+              <input type="text" id="apprBy" value="Jigarbhai Mehta (PCN L3)" oninput="renderCAD()" />
+            </div>
+          </div>
+
+          <div class="grid-4">
+            <div class="field">
+              <label>Heat / Cert No.</label>
+              <input type="text" id="heatNo" value="HT-2026-041" oninput="renderCAD()" />
+            </div>
+            <div class="field">
+              <label>Finish (Ra)</label>
+              <input type="text" id="surfaceRa" value="Ra ≤ 6.3 µm" oninput="renderCAD()" />
+            </div>
+            <div class="field">
+              <label>Tolerance</label>
+              <input type="text" id="machTol" value="±0.5 mm" oninput="renderCAD()" />
+            </div>
+            <div class="field">
+              <label>Status Stamp</label>
+              <select id="dwgStatus" onchange="renderCAD()">
+                <option value="DRAFT">DRAFT</option>
+                <option value="FOR REVIEW">FOR REVIEW</option>
+                <option value="APPROVED FOR FAB" selected>APPROVED</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">
+            <span>B. Block Dimensions &amp; Multi-Region Groove</span>
+            <button class="btn btn-sm btn-primary" onclick="autoResizeBlockFromFlaws()">Auto-Fit L × W</button>
+          </div>
+          <div class="grid-4" style="margin-bottom:8px;">
+            <div class="field">
+              <label>Length L (mm)</label>
+              <input type="number" id="blockL" value="400" min="150" step="10" oninput="onCadParamsChange()" />
+            </div>
+            <div class="field">
+              <label>Thickness T (mm)</label>
+              <input type="number" id="blockT" value="40" min="6" step="1" oninput="onCadParamsChange()" />
+            </div>
+            <div class="field">
+              <label>-Y Wing (mm)</label>
+              <input type="number" id="wingNegY" value="150" min="60" step="5" oninput="onCadParamsChange()" />
+            </div>
+            <div class="field">
+              <label>+Y Wing (mm)</label>
+              <input type="number" id="wingPosY" value="150" min="60" step="5" oninput="onCadParamsChange()" />
+            </div>
+          </div>
+
+          <div class="grid-3" style="margin-bottom:8px;">
+            <div class="field">
+              <label>Groove Type (Item #7)</label>
+              <select id="grooveType" onchange="renderCAD()">
+                <option value="SINGLE_V" selected>Single-V / Compound</option>
+                <option value="DOUBLE_V">Double-V / X-Groove</option>
+              </select>
+            </div>
+            <div class="field">
+              <label>Weld Process</label>
+              <select id="weldProcess" onchange="renderCAD()">
+                <option value="GTAW + SMAW / SAW" selected>GTAW + SMAW / SAW</option>
+                <option value="GTAW + FCAW">GTAW + FCAW</option>
+                <option value="GMAW + SAW">GMAW + SAW</option>
+              </select>
+            </div>
+            <div class="field">
+              <label>Root Gap G (mm)</label>
+              <input type="number" id="rootGap" value="3.0" min="0" step="0.5" oninput="onCadParamsChange()" />
+            </div>
+          </div>
+
+          <div class="grid-3" style="margin-bottom:8px;">
+            <div class="field">
+              <label>HAZ Width (mm)</label>
+              <input type="number" id="hazWidth" value="5.0" min="1" step="0.5" oninput="renderCAD()" />
+            </div>
+            <div class="field">
+              <label>Cap Crown (mm)</label>
+              <input type="number" id="capHeight" value="2.0" min="0" step="0.5" oninput="renderCAD()" />
+            </div>
+            <div class="field">
+              <label>Root Pen. (mm)</label>
+              <input type="number" id="rootPen" value="1.5" min="0" step="0.5" oninput="renderCAD()" />
+            </div>
+          </div>
+
+          <div class="grid-2" style="margin-bottom:8px;">
+            <label class="check-row"><input type="checkbox" id="capFlush" onchange="renderCAD()" /> Flush-Ground Weld Cap</label>
+            <label class="check-row"><input type="checkbox" id="rootFlush" onchange="renderCAD()" /> Flush-Ground Weld Root</label>
+          </div>
+
+          <div style="background:#f1f5f9; border:1px solid #cbd5e1; border-radius:7px; padding:8px; margin-bottom:8px;">
+            <div style="font-size:10.5px; font-weight:800; color:#1e3a8a; margin-bottom:6px; text-transform:uppercase;">
+              Geometry: Pipe Curvature, Mismatch &amp; Cladding
+            </div>
+            <div class="grid-2" style="margin-bottom:6px;">
+              <div class="field">
+                <label>Specimen / Weld Type</label>
+                <select id="pipeMode" onchange="onPipeModeChange()">
+                  <option value="PLATE" selected>Flat Plate</option>
+                  <option value="PIPE_AXIAL">Pipe — Axial (Longitudinal) Weld</option>
+                  <option value="PIPE_CIRC">Pipe — Circumferential (Girth) Weld</option>
+                </select>
+              </div>
+              <div class="field">
+                <label>Pipe OD (mm)</label>
+                <input type="number" id="pipeOD" value="323.9" min="50" step="1" oninput="renderCAD()" disabled />
+              </div>
+            </div>
+            <div class="grid-3">
+              <div class="field">
+                <label>Mismatch +Y t₂ (mm)</label>
+                <input type="number" id="blockT2" placeholder="= T" min="6" step="0.5" oninput="renderCAD()" />
+              </div>
+              <div class="field">
+                <label>Mismatch Offset (mm)</label>
+                <input type="number" id="mismatchOffset" value="0" step="0.5" oninput="renderCAD()" />
+              </div>
+              <div class="field">
+                <label>Cladding t_clad (mm)</label>
+                <input type="number" id="blockClad" value="0" min="0" step="0.5" oninput="renderCAD()" />
+              </div>
+            </div>
+          </div>
+
+          <div style="display:flex; justify-content:space-between; align-items:center; margin:8px 0 6px;">
+            <span style="font-size:11px; font-weight:800; color:#1e3a8a;">Through-Thickness Bevel Regions (Z = 0 Top to Z = T Bottom)</span>
+            <button class="btn btn-sm btn-outline" onclick="addGrooveRegion()">+ Add Region</button>
+          </div>
+          <div id="regionListHost"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">
+            <span>C. ASME Sec. V App. IX &amp; T-434 Qualification</span>
+            <button class="btn btn-sm btn-success" onclick="applyAppIxSizingToFlaws()">Apply App. IX Sizes</button>
+          </div>
+          <div id="codeQualBox" style="font-size:11.5px; color:#1e293b; line-height:1.5;"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-title"><span>D. CAD Layers &amp; Snap Controls</span></div>
+          <div class="grid-2" style="gap:6px;">
+            <label class="check-row"><input type="checkbox" id="showPlanLabels" checked onchange="renderCAD()" /> Show Plan Callout Pills</label>
+            <label class="check-row"><input type="checkbox" id="showSectionLabels" checked onchange="renderCAD()" /> Show Section Callouts</label>
+            <label class="check-row"><input type="checkbox" id="showHazOverlay" checked onchange="renderCAD()" /> Show Weld &amp; HAZ Shading</label>
+            <label class="check-row"><input type="checkbox" id="snapGrid10" checked onchange="renderCAD()" /> 10-mm Drag Grid Snap</label>
+          </div>
+          <div style="font-size:10.5px; color:#475569; margin-top:7px;">
+            Tip: Click &amp; drag any flaw on the Plan View (or use Arrow keys) to reposition Axial X and Y(CL).
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">
+            <span>E. Intentional Flaws / Reflectors (<span id="flawCountBadge">6</span>)</span>
+            <div style="display:flex; gap:5px;">
+              <button class="btn btn-sm btn-primary" onclick="addDefectItem()">+ Add Flaw</button>
+              <button class="btn btn-sm btn-outline" onclick="addCalSdhSet()">+ T-434 SDH</button>
+            </div>
+          </div>
+          <div id="envelopeStatusHost"></div>
+          <div id="defectEditorHost"></div>
+        </div>
+      </div>
+
+      <div>
+        <div class="cad-toolbar">
+          <div style="display:flex; flex-wrap:wrap; gap:6px;">
+            <button class="btn btn-dark" onclick="window.print()">Print / Save PDF (A4/A3)</button>
+            <button class="btn btn-primary" onclick="exportSVG()">Download .SVG</button>
+            <button class="btn btn-success" onclick="exportDXF()">Download .DXF (AutoCAD)</button>
+            <button class="btn btn-outline" onclick="exportPNG()">Download .PNG (300 DPI)</button>
+          </div>
+          <div style="display:flex; flex-wrap:wrap; gap:6px;">
+            <button class="btn btn-outline" onclick="exportProjectJSON()">Save .JSON</button>
+            <button class="btn btn-outline" onclick="document.getElementById('importJsonInput').click()">Load .JSON</button>
+            <button class="btn btn-outline" onclick="clearAutoSave()" title="Clear saved browser draft">Clear Draft</button>
+            <input type="file" id="importJsonInput" accept=".json" style="display:none;" onchange="importProjectJSON(event)" />
+          </div>
+        </div>
+
+        <div class="cad-sheet-frame">
+          <div id="cadSvgHost"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 2: MULTI-CODE FLAW ACCEPTANCE -->
+  <section id="tab-eval" class="tab-pane">
+    <div style="max-width: 960px; margin: 0 auto;">
+      <div>
+        <div class="card">
+          <div class="card-title"><span>2A. Code Flaw Acceptance &amp; Multiple-Flaw Grouping Evaluator</span></div>
+          <div id="codeScopeBanner" class="env-strip env-pass" style="margin-bottom:10px;">
+            ASME Sec. VIII Div. 2 Part 7 (Tables 7.8–7.11; t ≥ 6 mm): Proximity S ≤ d → Surface a = 2d + S = H + S (Fig. 7.11).
+          </div>
+
+          <div class="grid-2" style="margin-bottom:8px;">
+            <div class="field">
+              <label>Governing Acceptance Standard</label>
+              <select id="evalCode" onchange="onEvalCodeChange()">
+                <option value="SEC8_DIV2" selected>ASME Sec. VIII Div. 2 (Tables 7.8–7.11)</option>
+                <option value="B31_3">ASME B31.3 App. R (Tables R308-1 &amp; R308-2)</option>
+                <option value="B31_1">ASME B31.1 App. O (Tables O-9-1 to O-9-3)</option>
+                <option value="API_650">API 650 Annex U (Table U.1a)</option>
+              </select>
+            </div>
+            <div class="field">
+              <label>Nominal Thickness t₁ / Tw (mm)</label>
+              <input type="number" id="evalT" value="40" min="1" step="0.5" oninput="runSingleFlawEval()" />
+            </div>
+          </div>
+
+          <div class="grid-2" style="margin-bottom:8px;">
+            <div class="field">
+              <label>Dissimilar Side t₂ (mm) [Optional, blank = t₁]</label>
+              <input type="number" id="evalT2" placeholder="Same as t₁" min="1" step="0.5" oninput="runSingleFlawEval()" />
+            </div>
+            <div class="field">
+              <label>Cladding Thickness t_clad (mm) [Datum Shift]</label>
+              <input type="number" id="evalClad" value="0" min="0" step="0.5" oninput="runSingleFlawEval()" />
+            </div>
+          </div>
+
+          <div class="grid-2" style="margin-bottom:8px;">
+            <div class="field">
+              <label>Flaw #1 Through-Wall Height H (mm)</label>
+              <input type="number" id="evalH" value="3.5" min="0.1" step="0.1" oninput="runSingleFlawEval()" />
+            </div>
+            <div class="field">
+              <label>Flaw #1 Length ℓ (mm)</label>
+              <input type="number" id="evalL" value="15.0" min="0.5" step="0.5" oninput="runSingleFlawEval()" />
+            </div>
+          </div>
+
+          <div class="grid-2" style="margin-bottom:8px;">
+            <div class="field">
+              <label>Nearest Surface Ligament S (mm) [0 = Surface]</label>
+              <input type="number" id="evalS" value="2.5" min="0" step="0.1" oninput="runSingleFlawEval()" />
+            </div>
+            <div class="field">
+              <label>B31.3 / B31.1 Aspect Ratio Method</label>
+              <select id="evalInterpMode" onchange="runSingleFlawEval()">
+                <option value="LINEAR" selected>Linear Interpolation (Default)</option>
+                <option value="STEP_DOWN">Conservative Step-Down (0.05 / 0.10)</option>
+              </select>
+            </div>
+          </div>
+
+          <label class="check-row" style="margin-top:6px; padding:8px 10px; background:#eff6ff; border:1px solid #bfdbfe; border-radius:7px;">
+            <input type="checkbox" id="enableMultiFlawCheck" onchange="toggleMultiFlawPanel()" />
+            <span><strong>Evaluate Multiple / Adjacent Flaws (Combined vs. Separate Check)</strong></span>
+          </label>
+
+          <div id="multiFlawPanel" style="display:none; margin-top:8px; padding:10px; background:#f8fafc; border:1px solid #94a3b8; border-radius:8px;">
+            <div style="font-size:11px; font-weight:800; color:#0f172a; margin-bottom:6px; text-transform:uppercase;">
+              Adjacent Flaw #2 Dimensions &amp; Separation Gaps
+            </div>
+            <div class="grid-3" style="margin-bottom:7px;">
+              <div class="field">
+                <label>Flaw #2 Height H₂ (mm)</label>
+                <input type="number" id="evalH2" value="3.5" min="0.1" step="0.1" oninput="runSingleFlawEval()" />
+              </div>
+              <div class="field">
+                <label>Flaw #2 Length ℓ₂ (mm)</label>
+                <input type="number" id="evalL2" value="14.0" min="0.5" step="0.5" oninput="runSingleFlawEval()" />
+              </div>
+              <div class="field">
+                <label>Flaw #2 Ligament S₂ (mm)</label>
+                <input type="number" id="evalS2" value="4.0" min="0" step="0.1" oninput="runSingleFlawEval()" />
+              </div>
+            </div>
+            <div class="grid-3">
+              <div class="field">
+                <label>Axial Gap ΔX (mm)</label>
+                <input type="number" id="evalGapX" value="3.0" min="0" step="0.1" oninput="runSingleFlawEval()" />
+              </div>
+              <div class="field">
+                <label>Through-Wall Gap ΔZ (mm)</label>
+                <input type="number" id="evalGapZ" value="1.5" min="0" step="0.1" oninput="runSingleFlawEval()" />
+              </div>
+              <div class="field">
+                <label>Parallel Plane ΔY (mm)</label>
+                <input type="number" id="evalGapY" value="4.0" min="0" step="0.1" oninput="runSingleFlawEval()" />
+              </div>
+            </div>
+          </div>
+
+          <div id="singleVerdictHost" class="verdict-box"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 3: AUDITED CODE REFERENCE TABLES -->
+  <section id="tab-tables" class="tab-pane">
+    <div class="card">
+      <div class="card-title"><span>3A. Audited Fracture-Mechanics UT/PAUT/TOFD Acceptance Code Matrix</span></div>
+      <div style="overflow-x:auto;">
+        <table class="ref-table">
+          <thead>
+            <tr>
+              <th>Code &amp; Clause</th>
+              <th>Applicable Thickness</th>
+              <th>Surface Proximity Rule</th>
+              <th>Multiple-Flaw Grouping Rules</th>
+              <th>Outside Table Thickness</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>ASME Sec. VIII Div. 2</strong><br/>Part 7 (Tables 7.8–7.11)</td>
+              <td>t ≥ 6 mm<br/>(64–100 &amp; 300–400 mm linear interp.)</td>
+              <td>S ≤ d (S ≤ H/2) → Surface flaw with <strong>a = 2d + S = H + S</strong> (Fig. 7.11)</td>
+              <td>Figs. 7.14–7.17: ΔY ≤ 13 mm; ΔX ≤ 0.5d or d; ΔZ ≤ d; aligned depth avg.</td>
+              <td>t &lt; 6 mm: Apply standard workmanship / RT criteria</td>
+            </tr>
+            <tr>
+              <td><strong>ASME B31.3 Appendix R</strong><br/>Tables R308-1 &amp; R308-2</td>
+              <td>25.4 mm ≤ Tw ≤ 300 mm<br/>(65–100 mm linear interp.)</td>
+              <td>S_F ≤ 0.5 h_F → Surface flaw with <strong>h_F,eff = h_F + S_F</strong></td>
+              <td>ΔY ≤ min(12.7 mm, 0.5 Tw); ΔX &lt; max(h1,h2); ΔZ &lt; max(h1,h2)</td>
+              <td>Tw &lt; 25.4 mm: Auto Para. 344.6.2 workmanship (ℓ ≤ 6 mm or T/3)</td>
+            </tr>
+            <tr>
+              <td><strong>ASME B31.1 Appendix O</strong><br/>Tables O-9-1, O-9-2 &amp; O-9-3</td>
+              <td>t &lt; 25 mm (O-9-1) &amp;<br/>25 ≤ t ≤ 300 mm (O-9-2/3; ℓ ≤ 4t)</td>
+              <td>S_F ≤ 0.5 h_F → Surface flaw with <strong>h_eff = h_F + S_F</strong></td>
+              <td>App. O(b): ΔY ≤ min(13 mm, 0.5 t); ΔX &lt; max(h1,h2); ΔZ &lt; max(h1,h2)</td>
+              <td>t &gt; 300 mm: Apply standard workmanship / RT criteria</td>
+            </tr>
+            <tr>
+              <td><strong>API 650 Annex U</strong><br/>Table U.1a (SI)</td>
+              <td>6 mm ≤ t &lt; 44 mm<br/>(7 explicit thickness rows)</td>
+              <td>S ≤ 0.5 h → Surface flaw with <strong>h_eff = h + S</strong> + U.6.6.2 MT/PT check</td>
+              <td>U.6.5: ΔY ≤ 13 mm; ΔX &lt; max(ℓ1,ℓ2); ΔZ &lt; max(h1,h2)</td>
+              <td>t &lt; 6 mm or t ≥ 44 mm: Apply standard workmanship / RT</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title"><span>3B. ASME Section VIII Division 2 — Tables 7.8, 7.9, 7.10 &amp; 7.11</span></div>
+      <div class="grid-2" style="gap:12px;">
+        <div>
+          <strong style="font-size:12px;">Table 7.8 (6 mm ≤ t &lt; 13 mm) &amp; Table 7.9 (13 mm ≤ t &lt; 25 mm)</strong>
+          <table class="ref-table">
+            <thead>
+              <tr><th>Thickness t</th><th>Surface a / (a/t)</th><th>Subsurface a / (a/t)</th><th>Max Length ℓ</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>6 mm (Table 7.8)</td><td>a ≤ 0.95 mm</td><td>a ≤ 0.48 mm</td><td>≤ 6.4 mm</td></tr>
+              <tr><td>10 mm (Table 7.8)</td><td>a ≤ 1.04 mm</td><td>a ≤ 0.52 mm</td><td>≤ 6.4 mm</td></tr>
+              <tr><td>&lt; 13 mm (Table 7.8 interp.)</td><td>a ≤ 1.13 mm</td><td>a ≤ 0.57 mm</td><td>≤ 6.4 mm</td></tr>
+              <tr><td>13 ≤ t &lt; 25 mm (Table 7.9)</td><td>a/t ≤ 0.087</td><td>a/t ≤ 0.143</td><td>≤ 6.4 mm</td></tr>
+            </tbody>
+          </table>
+          <div style="font-size:11px; color:#475569; margin-top:6px;">
+            Note: Subsurface full height H = 2d = 2a. If ligament S ≤ d (S ≤ H/2), flaw becomes Surface with effective depth <strong>a = 2d + S = H + S</strong> (Fig. 7.11).
+          </div>
+        </div>
+
+        <div>
+          <strong style="font-size:12px;">Table 7.10 (25 ≤ t ≤ 300 mm) &amp; Table 7.11 (t ≥ 400 mm)</strong>
+          <table class="ref-table">
+            <thead>
+              <tr><th>a / ℓ</th><th>T7.10 Surf (25–64)</th><th>T7.10 Sub (25–64)</th><th>T7.10 Surf (100–300)</th><th>T7.10 Sub (100–300)</th><th>T7.11 Surf (≥400)</th><th>T7.11 Sub (≥400)</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>0.00</td><td>0.031</td><td>0.034</td><td>0.019</td><td>0.020</td><td>5.8 mm</td><td>6.1 mm</td></tr>
+              <tr><td>0.05</td><td>0.033</td><td>0.038</td><td>0.020</td><td>0.022</td><td>6.1 mm</td><td>6.7 mm</td></tr>
+              <tr><td>0.10</td><td>0.036</td><td>0.043</td><td>0.022</td><td>0.025</td><td>6.7 mm</td><td>7.6 mm</td></tr>
+              <tr><td>0.15</td><td>0.041</td><td>0.054</td><td>0.025</td><td>0.029</td><td>7.6 mm</td><td>8.8 mm</td></tr>
+              <tr><td>0.20</td><td>0.047</td><td>0.066</td><td>0.028</td><td>0.034</td><td>8.5 mm</td><td>10.1 mm</td></tr>
+              <tr><td>0.25</td><td>0.055</td><td>0.078</td><td>0.033</td><td>0.040</td><td>10.1 mm</td><td>11.6 mm</td></tr>
+              <tr><td>0.30</td><td>0.064</td><td>0.090</td><td>0.038</td><td>0.047</td><td>11.6 mm</td><td>13.4 mm</td></tr>
+              <tr><td>0.35</td><td>0.074</td><td>0.103</td><td>0.044</td><td>0.054</td><td>13.4 mm</td><td>15.5 mm</td></tr>
+              <tr><td>0.40</td><td>0.083</td><td>0.116</td><td>0.050</td><td>0.061</td><td>15.2 mm</td><td>17.7 mm</td></tr>
+              <tr><td>0.45</td><td>0.085</td><td>0.129</td><td>0.051</td><td>0.069</td><td>15.5 mm</td><td>20.4 mm</td></tr>
+              <tr><td>0.50</td><td>0.087</td><td>0.143</td><td>0.052</td><td>0.076</td><td>15.8 mm</td><td>23.2 mm</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <div class="grid-2" style="gap:12px;">
+      <div class="card">
+        <div class="card-title"><span>3C. ASME B31.3 Appendix R — Tables R308-1 &amp; R308-2</span></div>
+        <table class="ref-table">
+          <thead>
+            <tr><th>Aspect Ratio h_F / ℓ_F</th><th>R308-1 Surf (25–65 mm)</th><th>R308-1 Surf (100–300 mm)</th><th>Aspect Ratio h_F / ℓ_F</th><th>R308-2 Sub (25–65 mm)</th><th>R308-2 Sub (100–300 mm)</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>0.00</td><td>0.031</td><td>0.019</td><td>0.00</td><td>0.068</td><td>0.040</td></tr>
+            <tr><td>0.05</td><td>0.033</td><td>0.020</td><td>0.10</td><td>0.076</td><td>0.044</td></tr>
+            <tr><td>0.10</td><td>0.036</td><td>0.022</td><td>0.20</td><td>0.086</td><td>0.050</td></tr>
+            <tr><td>0.15</td><td>0.041</td><td>0.025</td><td>0.30</td><td>0.108</td><td>0.058</td></tr>
+            <tr><td>0.20</td><td>0.047</td><td>0.028</td><td>0.40</td><td>0.132</td><td>0.066</td></tr>
+            <tr><td>0.25</td><td>0.055</td><td>0.033</td><td>0.50</td><td>0.156</td><td>0.080</td></tr>
+            <tr><td>0.30</td><td>0.064</td><td>0.038</td><td>0.60</td><td>0.180</td><td>0.094</td></tr>
+            <tr><td>0.35</td><td>0.074</td><td>0.044</td><td>0.70</td><td>0.206</td><td>0.108</td></tr>
+            <tr><td>0.40</td><td>0.083</td><td>0.050</td><td>0.80</td><td>0.232</td><td>0.122</td></tr>
+            <tr><td>0.45</td><td>0.085</td><td>0.051</td><td>0.90</td><td>0.258</td><td>0.138</td></tr>
+            <tr><td>0.50</td><td>0.087</td><td>0.052</td><td>1.00</td><td>0.286</td><td>0.152</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="card">
+        <div class="card-title"><span>3D. ASME B31.1 Appendix O — Tables O-9-1, O-9-2 &amp; O-9-3</span></div>
+        <div style="font-size:11px; color:#1e293b; margin-bottom:5px;">
+          <strong>Table O-9-1 (t &lt; 25 mm):</strong> Surface h/t ≤ 0.100, ℓ ≤ 6.4 mm | Subsurface h/t ≤ 0.286, ℓ ≤ 6.4 mm. For t ≥ 25 mm, ℓ ≤ 4t max.
+        </div>
+        <table class="ref-table">
+          <thead>
+            <tr><th>Aspect Ratio h / ℓ</th><th>O-9-2 Surf (25–64 mm)</th><th>O-9-2 Surf (100–300 mm)</th><th>Aspect Ratio h / ℓ</th><th>O-9-3 Sub (25–64 mm)</th><th>O-9-3 Sub (100–300 mm)</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>0.00</td><td>0.031</td><td>0.019</td><td>0.00</td><td>0.068</td><td>0.040</td></tr>
+            <tr><td>0.05</td><td>0.033</td><td>0.020</td><td>0.10</td><td>0.076</td><td>0.044</td></tr>
+            <tr><td>0.10</td><td>0.036</td><td>0.022</td><td>0.20</td><td>0.086</td><td>0.050</td></tr>
+            <tr><td>0.15</td><td>0.041</td><td>0.025</td><td>0.30</td><td>0.098</td><td>0.058</td></tr>
+            <tr><td>0.20</td><td>0.047</td><td>0.028</td><td>0.40</td><td>0.114</td><td>0.066</td></tr>
+            <tr><td>0.25</td><td>0.055</td><td>0.033</td><td>0.50</td><td>0.132</td><td>0.076</td></tr>
+            <tr><td>0.30</td><td>0.064</td><td>0.038</td><td>0.60</td><td>0.156</td><td>0.088</td></tr>
+            <tr><td>0.35</td><td>0.074</td><td>0.044</td><td>0.70</td><td>0.180</td><td>0.102</td></tr>
+            <tr><td>0.40</td><td>0.083</td><td>0.050</td><td>0.80</td><td>0.210</td><td>0.116</td></tr>
+            <tr><td>0.45</td><td>0.085</td><td>0.051</td><td>0.90</td><td>0.246</td><td>0.134</td></tr>
+            <tr><td>0.50</td><td>0.087</td><td>0.052</td><td>1.00</td><td>0.286</td><td>0.152</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title"><span>3E. API 650 Annex U — Table U.1a Flaw Acceptance Criteria for UT Indications (SI, mm)</span></div>
+      <div style="overflow-x:auto;">
+        <table class="ref-table">
+          <thead>
+            <tr>
+              <th rowspan="2">Thickness at Weld (t) (mm)</th>
+              <th colspan="3">Surface Flaw Max Length (ℓ) for Height (h) ≤</th>
+              <th colspan="5">Subsurface Flaw Max Length (ℓ) for Height (h) ≤</th>
+            </tr>
+            <tr>
+              <th>h ≤ 2.0 mm</th>
+              <th>h ≤ 2.5 mm</th>
+              <th>h ≤ 3.0 mm</th>
+              <th>h ≤ 2.0 mm</th>
+              <th>h ≤ 3.0 mm</th>
+              <th>h ≤ 4.0 mm</th>
+              <th>h ≤ 5.0 mm</th>
+              <th>h ≤ 6.0 mm</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td>6 to &lt; 10</td><td>8</td><td>4</td><td>3</td><td>5</td><td>3</td><td>Not allowed</td><td>Not allowed</td><td>Not allowed</td></tr>
+            <tr><td>10 to &lt; 13</td><td>8</td><td>8</td><td>4</td><td>14</td><td>5</td><td>4</td><td>Not allowed</td><td>Not allowed</td></tr>
+            <tr><td>13 to &lt; 19</td><td>8</td><td>8</td><td>4</td><td>38</td><td>8</td><td>5</td><td>4</td><td>3</td></tr>
+            <tr><td>19 to &lt; 25</td><td>8</td><td>8</td><td>4</td><td>75</td><td>13</td><td>8</td><td>6</td><td>5</td></tr>
+            <tr><td>25 to &lt; 32</td><td>9</td><td>8</td><td>4</td><td>100</td><td>20</td><td>9</td><td>8</td><td>6</td></tr>
+            <tr><td>32 to &lt; 40</td><td>9</td><td>8</td><td>4</td><td>125</td><td>30</td><td>10</td><td>8</td><td>8</td></tr>
+            <tr><td>40 to &lt; 44</td><td>9</td><td>8</td><td>4</td><td>150</td><td>38</td><td>10</td><td>9</td><td>8</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div style="font-size:11px; color:#475569; margin-top:6px;">
+        Footnote (b): Any surface flaw, to be deemed acceptable, must satisfy both the size limitations of Table U.1a and additionally satisfy the MT/PT characterization limitations of U.6.6.2.
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title"><span>3F. Audited Multiple-Flaw Grouping &amp; Proximity Criteria Across All 4 Standards</span></div>
+      <div style="overflow-x:auto;">
+        <table class="ref-table">
+          <thead>
+            <tr>
+              <th>Standard &amp; Reference</th>
+              <th>Parallel-Plane Projection (ΔY)</th>
+              <th>Axial Spacing Criterion (ΔX)</th>
+              <th>Through-Thickness Spacing (ΔZ)</th>
+              <th>Special Interaction Rules</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>ASME Sec. VIII Div. 2</strong><br/>Figs. 7.14, 7.15, 7.16 &amp; 7.17</td>
+              <td>ΔY ≤ 13 mm (1/2 in.) projected to single plane (Fig. 7.15)</td>
+              <td>Surface-involved: ΔX ≤ max(0.5d₁, d₂)<br/>Subsurface-only: ΔX ≤ max(d₁, d₂)</td>
+              <td>ΔZ ≤ max(d₁, d₂) (where 2d = H, i.e. d = H/2)</td>
+              <td>Combined S &lt; 0.2·H_comb → Surface (or lock if either is Surface); Fig. 7.17 aligned planes check average depth</td>
+            </tr>
+            <tr>
+              <td><strong>ASME B31.3 App. R</strong><br/>Multiple Flaws (1)–(3)</td>
+              <td>ΔY ≤ min(12.7 mm, 0.5 Tw)</td>
+              <td>ΔX &lt; max(h₁, h₂) → Single flaw</td>
+              <td>ΔZ &lt; max(h₁, h₂) → Single flaw</td>
+              <td>Combined envelope spans outer bounds of grouped flaws</td>
+            </tr>
+            <tr>
+              <td><strong>ASME B31.1 App. O</strong><br/>(b) Multiple Discontinuities</td>
+              <td>ΔY ≤ min(13 mm, 0.5 t)</td>
+              <td>ΔX &lt; max(h₁, h₂) → Single discontinuity</td>
+              <td>ΔZ &lt; max(h₁, h₂) → Single discontinuity</td>
+              <td>Combined discontinuity must satisfy Tables O-9-1/2/3 and ℓ ≤ 4t</td>
+            </tr>
+            <tr>
+              <td><strong>API 650 Annex U</strong><br/>U.6.5 Grouping of Multiple Flaws</td>
+              <td>U.6.5.1: ΔY ≤ 13 mm (1/2 in.)</td>
+              <td>U.6.5.2: ΔX &lt; max(ℓ₁, ℓ₂) → Single flaw</td>
+              <td>U.6.5.3: ΔZ &lt; max(h₁, h₂) → Single flaw</td>
+              <td>Combined flaw evaluated against Table U.1a height &amp; length limits</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <script>
+    var grooveRegions = [];
+    var defects = [];
+    var selectedDefectId = null;
+    var dragState = null;
+    var lastBlockT = 40;
+    var AUTOSAVE_KEY = 'FlawCAD_AutoSave_v3';
+
+    function buildProjectPayload() {
+      return {
+        app: 'FlawCAD', version: '3.3',
+        blockId: elVal('blockId', 'VB-PAUT-TOFD-01'), blockMat: elVal('blockMat', 'SA-516 Gr.70'),
+        clientRef: elVal('clientRef', ''), docNo: elVal('docNo', ''),
+        prepBy: elVal('prepBy', ''), apprBy: elVal('apprBy', ''),
+        heatNo: elVal('heatNo', 'HT-2026-041'), surfaceRa: elVal('surfaceRa', 'Ra ≤ 6.3 µm'),
+        machTol: elVal('machTol', '±0.5 mm'), dwgStatus: elVal('dwgStatus', 'APPROVED FOR FAB'),
+        blockPurpose: elVal('blockPurpose', 'PAUT_TOFD_VAL'), cadCodeStd: elVal('cadCodeStd', 'SEC8_DIV2'),
+        grooveType: elVal('grooveType', 'SINGLE_V'),
+        blockL: numVal('blockL', 400), blockT: numVal('blockT', 40),
+        wingNegY: numVal('wingNegY', 150), wingPosY: numVal('wingPosY', 150),
+        rootGap: numVal('rootGap', 3.0), hazWidth: numVal('hazWidth', 5.0),
+        capHeight: numVal('capHeight', 2.0), rootPen: numVal('rootPen', 1.5),
+        capFlush: boolVal('capFlush', false), rootFlush: boolVal('rootFlush', false),
+        pipeMode: elVal('pipeMode', 'PLATE'), pipeOD: numVal('pipeOD', 323.9),
+        blockT2: elVal('blockT2', ''), mismatchOffset: numVal('mismatchOffset', 0),
+        blockClad: numVal('blockClad', 0),
+        showPlanLabels: boolVal('showPlanLabels', true), showSectionLabels: boolVal('showSectionLabels', true),
+        showHazOverlay: boolVal('showHazOverlay', true), snapGrid10: boolVal('snapGrid10', true),
+        evalT2: elVal('evalT2', ''), evalClad: numVal('evalClad', 0),
+        grooveRegions: grooveRegions, defects: defects
+      };
+    }
+
+    function applyProjectData(data) {
+      if (!data) return;
+      if (data.blockId) document.getElementById('blockId').value = data.blockId;
+      if (data.blockMat) document.getElementById('blockMat').value = data.blockMat;
+      if (data.clientRef != null) document.getElementById('clientRef').value = data.clientRef;
+      if (data.docNo != null) document.getElementById('docNo').value = data.docNo;
+      if (data.prepBy != null) document.getElementById('prepBy').value = data.prepBy;
+      if (data.apprBy != null) document.getElementById('apprBy').value = data.apprBy;
+      if (data.heatNo && document.getElementById('heatNo')) document.getElementById('heatNo').value = data.heatNo;
+      if (data.surfaceRa && document.getElementById('surfaceRa')) document.getElementById('surfaceRa').value = data.surfaceRa;
+      if (data.machTol && document.getElementById('machTol')) document.getElementById('machTol').value = data.machTol;
+      if (data.dwgStatus && document.getElementById('dwgStatus')) document.getElementById('dwgStatus').value = data.dwgStatus;
+      if (data.grooveType && document.getElementById('grooveType')) document.getElementById('grooveType').value = data.grooveType;
+      if (data.blockPurpose) document.getElementById('blockPurpose').value = data.blockPurpose;
+      if (data.cadCodeStd) document.getElementById('cadCodeStd').value = data.cadCodeStd;
+      if (data.blockL) document.getElementById('blockL').value = data.blockL;
+      if (data.blockT) document.getElementById('blockT').value = data.blockT;
+      if (data.wingNegY) document.getElementById('wingNegY').value = data.wingNegY;
+      if (data.wingPosY) document.getElementById('wingPosY').value = data.wingPosY;
+      if (data.rootGap != null) document.getElementById('rootGap').value = data.rootGap;
+      if (data.hazWidth != null) document.getElementById('hazWidth').value = data.hazWidth;
+      if (data.capHeight != null) document.getElementById('capHeight').value = data.capHeight;
+      if (data.rootPen != null) document.getElementById('rootPen').value = data.rootPen;
+      if (data.capFlush != null) document.getElementById('capFlush').checked = !!data.capFlush;
+      if (data.rootFlush != null) document.getElementById('rootFlush').checked = !!data.rootFlush;
+      if (data.pipeMode && document.getElementById('pipeMode')) { document.getElementById('pipeMode').value = data.pipeMode; onPipeModeChange(); }
+      if (data.pipeOD != null && document.getElementById('pipeOD')) document.getElementById('pipeOD').value = data.pipeOD;
+      if (data.blockT2 != null && document.getElementById('blockT2')) document.getElementById('blockT2').value = data.blockT2;
+      if (data.mismatchOffset != null && document.getElementById('mismatchOffset')) document.getElementById('mismatchOffset').value = data.mismatchOffset;
+      if (data.blockClad != null && document.getElementById('blockClad')) document.getElementById('blockClad').value = data.blockClad;
+      if (data.showPlanLabels != null) document.getElementById('showPlanLabels').checked = !!data.showPlanLabels;
+      if (data.showSectionLabels != null) document.getElementById('showSectionLabels').checked = !!data.showSectionLabels;
+      if (data.showHazOverlay != null) document.getElementById('showHazOverlay').checked = !!data.showHazOverlay;
+      if (data.snapGrid10 != null) document.getElementById('snapGrid10').checked = !!data.snapGrid10;
+      if (data.evalT2 != null && document.getElementById('evalT2')) document.getElementById('evalT2').value = data.evalT2;
+      if (data.evalClad != null && document.getElementById('evalClad')) document.getElementById('evalClad').value = data.evalClad;
+      if (Array.isArray(data.grooveRegions)) grooveRegions = data.grooveRegions;
+      if (Array.isArray(data.defects)) defects = data.defects;
+      lastBlockT = numVal('blockT', 40);
+    }
+
+    function autoSaveDraft() {
+      try {
+        localStorage.setItem(AUTOSAVE_KEY, JSON.stringify(buildProjectPayload()));
+      } catch (e) {}
+    }
+
+    function clearAutoSave() {
+      try { localStorage.removeItem(AUTOSAVE_KEY); } catch (e) {}
+      loadDefaultBlockPreset();
+    }
+
+    function numVal(id, fallback) {
+      var el = document.getElementById(id);
+      if (!el) return fallback;
+      var v = parseFloat(el.value);
+      return isNaN(v) ? fallback : v;
+    }
+
+    function elVal(id, fallback) {
+      var el = document.getElementById(id);
+      return el ? el.value : fallback;
+    }
+
+    function boolVal(id, fallback) {
+      var el = document.getElementById(id);
+      return el ? !!el.checked : fallback;
+    }
+
+    function escXml(str) {
+      return String(str == null ? '' : str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function switchTab(tabName) {
+      var panes = ['cad', 'eval', 'tables'];
+      for (var i = 0; i < panes.length; i++) {
+        var p = document.getElementById('tab-' + panes[i]);
+        var b = document.getElementById('btn-tab-' + panes[i]);
+        if (p) p.className = 'tab-pane' + (panes[i] === tabName ? ' active' : '');
+        if (b) b.className = 'tab-btn' + (panes[i] === tabName ? ' active' : '');
+      }
+      if (tabName === 'eval') {
+        runSingleFlawEval();
+      } else if (tabName === 'cad') {
+        renderCAD();
+      }
+    }
+
+    function buildDefaultGrooveRegions(T) {
+      var t = Math.max(6, T || 40);
+      var z1 = Math.round(t * 0.72);
+      var z2 = Math.round(t * 0.90);
+      return [
+        { id: 1, name: 'Fill / Cap Pass', zStart: 0, zEnd: z1, negAngle: 10, posAngle: 10 },
+        { id: 2, name: 'Hot Pass Bevel', zStart: z1, zEnd: z2, negAngle: 35, posAngle: 35 },
+        { id: 3, name: 'Root Land', zStart: z2, zEnd: t, negAngle: 0, posAngle: 0 }
+      ];
+    }
+
+    function renderGrooveRegionEditor() {
+      var host = document.getElementById('regionListHost');
+      if (!host) return;
+      var html = '';
+      for (var i = 0; i < grooveRegions.length; i++) {
+        var r = grooveRegions[i];
+        html +=
+          '<div class="region-card">' +
+            '<div class="region-header">' +
+              '<span>Region #' + (i + 1) + ': ' + escXml(r.name) + '</span>' +
+              (grooveRegions.length > 1
+                ? '<button class="btn btn-sm btn-outline" style="color:#b91c1c; padding:1px 6px;" onclick="removeGrooveRegion(' + i + ')">✕</button>'
+                : '') +
+            '</div>' +
+            '<div class="grid-4">' +
+              '<div class="field"><label>Z Start (mm)</label><input type="number" value="' + r.zStart + '" step="0.5" onchange="updateGrooveRegion(' + i + ', \'zStart\', this.value)" /></div>' +
+              '<div class="field"><label>Z End (mm)</label><input type="number" value="' + r.zEnd + '" step="0.5" onchange="updateGrooveRegion(' + i + ', \'zEnd\', this.value)" /></div>' +
+              '<div class="field"><label>-Y Angle (°)</label><input type="number" value="' + r.negAngle + '" min="0" max="65" step="1" onchange="updateGrooveRegion(' + i + ', \'negAngle\', this.value)" /></div>' +
+              '<div class="field"><label>+Y Angle (°)</label><input type="number" value="' + r.posAngle + '" min="0" max="65" step="1" onchange="updateGrooveRegion(' + i + ', \'posAngle\', this.value)" /></div>' +
+            '</div>' +
+          '</div>';
+      }
+      host.innerHTML = html;
+    }
+
+    function updateGrooveRegion(idx, field, val) {
+      if (!grooveRegions[idx]) return;
+      grooveRegions[idx][field] = parseFloat(val) || 0;
+      renderCAD();
+    }
+
+    function addGrooveRegion() {
+      var T = numVal('blockT', 40);
+      var lastZ = grooveRegions.length > 0 ? grooveRegions[grooveRegions.length - 1].zEnd : 0;
+      grooveRegions.push({
+        id: Date.now(),
+        name: 'Bevel Zone ' + (grooveRegions.length + 1),
+        zStart: Math.min(T, lastZ),
+        zEnd: T,
+        negAngle: 15,
+        posAngle: 15
+      });
+      renderGrooveRegionEditor();
+      renderCAD();
+    }
+
+    function removeGrooveRegion(idx) {
+      if (grooveRegions.length <= 1) return;
+      grooveRegions.splice(idx, 1);
+      renderGrooveRegionEditor();
+      renderCAD();
+    }
+
+    function computeGrooveProfile() {
+      var T = numVal('blockT', 40);
+      var G = numVal('rootGap', 3.0);
+      var halfRoot = G / 2;
+      var gType = elVal('grooveType', 'SINGLE_V');
+
+      if (gType === 'DOUBLE_V') {
+        var halfT = T / 2;
+        var ang = (grooveRegions.length > 0 && grooveRegions[0].posAngle > 0) ? grooveRegions[0].posAngle : 30;
+        var dy = halfT * Math.tan(ang * Math.PI / 180);
+        var ptsNegD = [{ z: 0, y: -halfRoot - dy }, { z: halfT, y: -halfRoot }, { z: T, y: -halfRoot - dy }];
+        var ptsPosD = [{ z: 0, y: halfRoot + dy },  { z: halfT, y: halfRoot },  { z: T, y: halfRoot + dy }];
+        return {
+          ptsNeg: ptsNegD, ptsPos: ptsPosD,
+          topNegY: -halfRoot - dy, topPosY: halfRoot + dy,
+          botNegY: -halfRoot - dy, botPosY: halfRoot + dy,
+          getNegYAtZ: function (z) { return z <= halfT ? (-halfRoot - ((halfT - z) / halfT) * dy) : (-halfRoot - ((z - halfT) / halfT) * dy); },
+          getPosYAtZ: function (z) { return z <= halfT ? (halfRoot + ((halfT - z) / halfT) * dy) : (halfRoot + ((z - halfT) / halfT) * dy); },
+          getSlopeAngleAtZ: function (z, side) { return side === 'POS' ? (z <= halfT ? ang : -ang) : (z <= halfT ? -ang : ang); }
+        };
+      }
+
+      var sorted = grooveRegions.slice().sort(function (a, b) { return a.zStart - b.zStart; });
+      var ptsNeg = [{ z: T, y: -halfRoot }];
+      var ptsPos = [{ z: T, y: halfRoot }];
+
+      var curNeg = -halfRoot;
+      var curPos = halfRoot;
+
+      for (var i = sorted.length - 1; i >= 0; i--) {
+        var r = sorted[i];
+        var zBot = Math.min(T, Math.max(0, r.zEnd));
+        var zTop = Math.min(T, Math.max(0, r.zStart));
+        var dz = Math.max(0, zBot - zTop);
+        var dyNeg = dz * Math.tan((r.negAngle || 0) * Math.PI / 180);
+        var dyPos = dz * Math.tan((r.posAngle || 0) * Math.PI / 180);
+        curNeg -= dyNeg;
+        curPos += dyPos;
+        ptsNeg.push({ z: zTop, y: curNeg });
+        ptsPos.push({ z: zTop, y: curPos });
+      }
+
+      ptsNeg.reverse();
+      ptsPos.reverse();
+
+      function getNegYAtZ(z) {
+        if (z <= ptsNeg[0].z) return ptsNeg[0].y;
+        for (var k = 0; k < ptsNeg.length - 1; k++) {
+          if (z >= ptsNeg[k].z && z <= ptsNeg[k + 1].z) {
+            var span = ptsNeg[k + 1].z - ptsNeg[k].z;
+            if (span <= 0.0001) return ptsNeg[k].y;
+            return ptsNeg[k].y + ((z - ptsNeg[k].z) / span) * (ptsNeg[k + 1].y - ptsNeg[k].y);
+          }
+        }
+        return ptsNeg[ptsNeg.length - 1].y;
+      }
+
+      function getPosYAtZ(z) {
+        if (z <= ptsPos[0].z) return ptsPos[0].y;
+        for (var k = 0; k < ptsPos.length - 1; k++) {
+          if (z >= ptsPos[k].z && z <= ptsPos[k + 1].z) {
+            var span = ptsPos[k + 1].z - ptsPos[k].z;
+            if (span <= 0.0001) return ptsPos[k].y;
+            return ptsPos[k].y + ((z - ptsPos[k].z) / span) * (ptsPos[k + 1].y - ptsPos[k].y);
+          }
+        }
+        return ptsPos[ptsPos.length - 1].y;
+      }
+
+      function getSlopeAngleAtZ(z, side) {
+        for (var k = 0; k < sorted.length; k++) {
+          if (z >= sorted[k].zStart && z <= sorted[k].zEnd) {
+            return side === 'POS' ? (sorted[k].posAngle || 0) : -(sorted[k].negAngle || 0);
+          }
+        }
+        return 0;
+      }
+
+      return {
+        ptsNeg: ptsNeg, ptsPos: ptsPos,
+        topNegY: ptsNeg[0].y, topPosY: ptsPos[0].y,
+        botNegY: -halfRoot, botPosY: halfRoot,
+        getNegYAtZ: getNegYAtZ, getPosYAtZ: getPosYAtZ, getSlopeAngleAtZ: getSlopeAngleAtZ
+      };
+    }
+
+    function getAsmeSecVSdhDiameter(T) {
+      if (T <= 25) return 2.4;
+      if (T <= 50) return 3.2;
+      if (T <= 100) return 4.8;
+      if (T <= 150) return 6.4;
+      if (T <= 200) return 8.0;
+      return 9.5;
+    }
+
+    function getTofdSdhDiameter(T) {
+      if (T <= 25) return 2.0;
+      if (T <= 50) return 3.0;
+      if (T <= 100) return 4.5;
+      return 6.0;
+    }
+
+    function computeCodeQualifiedRanges(T) {
+      var minT = Math.max(6, Math.round((T - 13) * 10) / 10);
+      var maxT = Math.round((T + 13) * 10) / 10;
+      return {
+        minT: minT, maxT: maxT,
+        sdhPaut: getAsmeSecVSdhDiameter(T),
+        sdhTofd: getTofdSdhDiameter(T)
+      };
+    }
+
+    function computeAppIxFlawSizes(T, code) {
+      var surfH = Math.max(2.0, Math.round(T * 0.06 * 10) / 10);
+      var subH = Math.max(2.5, Math.round(T * 0.09 * 10) / 10);
+      if (code === 'API_650') { surfH = 2.5; subH = 4.0; }
+      return { surfH: surfH, surfL: Math.max(12, Math.round(surfH * 4)), subH: subH, subL: Math.max(15, Math.round(subH * 4)) };
+    }
+
+    function buildAppIxDefault6List(T, code) {
+      var sz = computeAppIxFlawSizes(T, code);
+      var prof = computeGrooveProfile();
+      var zMid = Math.round(T * 0.50);
+      var zUpper = Math.round(T * 0.25);
+      var zLower = Math.round(T * 0.78);
+      var yMidPos = Math.round(prof.getPosYAtZ(zMid) * 10) / 10;
+      var yLowNeg = Math.round(prof.getNegYAtZ(zLower) * 10) / 10;
+      return [
+        { id: 1, tag: 'FLAW-1', type: 'SWLOF (Mid-Wall +Y)', loc: 'POS_BEVEL', x: 65, y: yMidPos, z1: zMid - sz.subH, z2: zMid, len: sz.subL, skew: 0, tilt: prof.getSlopeAngleAtZ(zMid, 'POS'), dia: 0 },
+        { id: 2, tag: 'FLAW-2', type: 'ID Root Crack / LOP', loc: 'ID_ROOT', x: 125, y: 0, z1: Math.max(0, T - sz.surfH), z2: T, len: sz.surfL, skew: 0, tilt: 0, dia: 0 },
+        { id: 3, tag: 'FLAW-3', type: 'OD Toe Crack (+Y)', loc: 'OD_TOE', x: 185, y: Math.round(prof.topPosY * 10) / 10, z1: 0, z2: sz.surfH, len: sz.surfL, skew: 0, tilt: 0, dia: 0 },
+        { id: 4, tag: 'FLAW-4', type: 'Subsurface Interpass LOF', loc: 'WELD_CL', x: 245, y: 0, z1: zUpper, z2: zUpper + sz.subH, len: sz.subL, skew: 15, tilt: 0, dia: 0 },
+        { id: 5, tag: 'FLAW-5', type: 'Transverse Weld Crack', loc: 'WELD_CL', x: 300, y: 0, z1: zMid - 2, z2: zMid - 2 + sz.subH, len: 14, skew: 90, tilt: 0, dia: 0 },
+        { id: 6, tag: 'FLAW-6', type: 'SWLOF (Lower -Y Bevel)', loc: 'NEG_BEVEL', x: 350, y: yLowNeg, z1: zLower - sz.subH, z2: zLower, len: sz.subL, skew: 0, tilt: prof.getSlopeAngleAtZ(zLower, 'NEG'), dia: 0 }
+      ];
+    }
+
+    function updateCodeQualificationCard() {
+      var host = document.getElementById('codeQualBox');
+      if (!host) return;
+      var T = numVal('blockT', 40);
+      var code = elVal('cadCodeStd', 'SEC8_DIV2');
+      var q = computeCodeQualifiedRanges(T);
+      var sz = computeAppIxFlawSizes(T, code);
+      var b313WorkNote = (code === 'B31_3' && T < 25.4)
+        ? '<div style="margin-top:4px; color:#b45309;"><strong>B31.3 Para. 344.6.2 (T &lt; 25.4 mm):</strong> Use user-entered H_surf / H_sub (Notch vs. SDH &gt;80% FSH). Max length ≈ ' + (T <= 19 ? '6.0 mm' : (T / 3).toFixed(1) + ' mm (T/3)') + '.</div>'
+        : '';
+      host.innerHTML =
+        '<div><strong>ASME Sec. V App. IX Qualified Thickness:</strong> ' + q.minT + ' mm to ' + q.maxT + ' mm (T_block ± 13 mm)</div>' +
+        '<div><strong>T-434.2 PAUT Cal. SDH Dia:</strong> Ø ' + q.sdhPaut.toFixed(1) + ' mm (1/4T, 1/2T, 3/4T) | <strong>TOFD SDH:</strong> Ø ' + q.sdhTofd.toFixed(1) + ' mm</div>' +
+        '<div><strong>Recommended App. IX Flaw Envelope:</strong> Surface H ≈ ' + sz.surfH + ' mm × ℓ ' + sz.surfL + ' mm | Subsurface H ≈ ' + sz.subH + ' mm × ℓ ' + sz.subL + ' mm</div>' +
+        b313WorkNote;
+    }
+
+    function applyAppIxSizingToFlaws() {
+      var T = numVal('blockT', 40);
+      var code = elVal('cadCodeStd', 'SEC8_DIV2');
+      var sz = computeAppIxFlawSizes(T, code);
+      for (var i = 0; i < defects.length; i++) {
+        var d = defects[i];
+        if (d.loc === 'SDH_CAL') continue;
+        var isSurf = (d.z1 <= 0.1 || d.z2 >= T - 0.1 || d.loc === 'OD_TOE' || d.loc === 'ID_ROOT');
+        var h = isSurf ? sz.surfH : sz.subH;
+        var l = isSurf ? sz.surfL : sz.subL;
+        if (d.loc === 'ID_ROOT') { d.z2 = T; d.z1 = Math.max(0, T - h); }
+        else if (d.loc === 'OD_TOE') { d.z1 = 0; d.z2 = Math.min(T, h); }
+        else { d.z2 = Math.min(T, d.z1 + h); }
+        d.len = l;
+      }
+      renderDefectEditor();
+      renderCAD();
+    }
+
+    function addDefectItem() {
+      var T = numVal('blockT', 40);
+      var L = numVal('blockL', 400);
+      var newId = Date.now();
+      defects.push({
+        id: newId, tag: 'FLAW-' + (defects.length + 1), type: 'Intentional Planar Flaw',
+        loc: 'WELD_CL', x: Math.min(L - 35, Math.max(40, Math.round(L * 0.5))),
+        y: 0, z1: Math.round(T * 0.4), z2: Math.round(T * 0.4) + 3.5,
+        len: 15, skew: 0, tilt: 0, dia: 0
+      });
+      selectedDefectId = newId;
+      renderDefectEditor();
+      renderCAD();
+    }
+
+    function addCalSdhSet() {
+      var T = numVal('blockT', 40);
+      var L = numVal('blockL', 400);
+      var dia = getAsmeSecVSdhDiameter(T);
+      var depths = [
+        { label: '1/4T Cal SDH', z: Math.round(T * 0.25 * 10) / 10, y: -45 },
+        { label: '1/2T Cal SDH', z: Math.round(T * 0.50 * 10) / 10, y: 0 },
+        { label: '3/4T Cal SDH', z: Math.round(T * 0.75 * 10) / 10, y: 45 }
+      ];
+      for (var i = 0; i < depths.length; i++) {
+        defects.push({
+          id: Date.now() + i, tag: 'SDH-' + (i + 1), type: depths[i].label + ' (Ø' + dia + ')',
+          loc: 'SDH_CAL', x: Math.max(45, L - 55), y: depths[i].y,
+          z1: depths[i].z, z2: depths[i].z, len: 38, skew: 0, tilt: 0, dia: dia
+        });
+      }
+      renderDefectEditor();
+      renderCAD();
+    }
+
+    function removeDefectItem(id) {
+      defects = defects.filter(function (d) { return d.id !== id; });
+      if (selectedDefectId === id) selectedDefectId = null;
+      renderDefectEditor();
+      renderCAD();
+    }
+
+    function selectDefectItem(id) {
+      selectedDefectId = id;
+      renderDefectEditor();
+      renderCAD();
+    }
+
+    function onDefectFieldChange(id, field, val) {
+      var T = numVal('blockT', 40);
+      var prof = computeGrooveProfile();
+      for (var i = 0; i < defects.length; i++) {
+        if (defects[i].id === id) {
+          var d = defects[i];
+          if (field === 'tag' || field === 'type' || field === 'loc') {
+            d[field] = val;
+            if (field === 'loc') {
+              var zMid = (d.z1 + d.z2) / 2;
+              if (val === 'POS_BEVEL') { d.y = Math.round(prof.getPosYAtZ(zMid) * 10) / 10; d.tilt = prof.getSlopeAngleAtZ(zMid, 'POS'); }
+              else if (val === 'NEG_BEVEL') { d.y = Math.round(prof.getNegYAtZ(zMid) * 10) / 10; d.tilt = prof.getSlopeAngleAtZ(zMid, 'NEG'); }
+              else if (val === 'OD_TOE') { d.y = Math.round(prof.topPosY * 10) / 10; d.z1 = 0; d.z2 = Math.min(T, 3.0); d.tilt = 0; }
+              else if (val === 'ID_ROOT') { d.y = 0; d.z2 = T; d.z1 = Math.max(0, T - 3.0); d.tilt = 0; }
+              else if (val === 'WELD_CL') { d.y = 0; d.tilt = 0; }
+            }
+          } else {
+            d[field] = parseFloat(val) || 0;
+            if ((field === 'z1' || field === 'z2') && (d.loc === 'POS_BEVEL' || d.loc === 'NEG_BEVEL')) {
+              var zm = (d.z1 + d.z2) / 2;
+              d.y = d.loc === 'POS_BEVEL' ? Math.round(prof.getPosYAtZ(zm) * 10) / 10 : Math.round(prof.getNegYAtZ(zm) * 10) / 10;
+              d.tilt = prof.getSlopeAngleAtZ(zm, d.loc === 'POS_BEVEL' ? 'POS' : 'NEG');
+            }
+          }
+          break;
+        }
+      }
+      renderDefectEditor();
+      renderCAD();
+    }
+
+    function renderDefectEditor() {
+      var host = document.getElementById('defectEditorHost');
+      var badge = document.getElementById('flawCountBadge');
+      if (badge) badge.textContent = defects.length;
+      if (!host) return;
+      var html = '';
+      for (var i = 0; i < defects.length; i++) {
+        var d = defects[i];
+        var isSel = (d.id === selectedDefectId);
+        var isSdh = (d.loc === 'SDH_CAL');
+        var hProj = isSdh ? (d.dia || 3.2) : Math.max(0.1, d.z2 - d.z1);
+        var cosT = Math.max(0.2, Math.cos((d.tilt || 0) * Math.PI / 180));
+        var hTrue = isSdh ? hProj : (hProj / cosT);
+        var hLabel = isSdh ? ('Ø' + hProj.toFixed(1)) : ('H=' + hProj.toFixed(1) + (Math.abs(d.tilt || 0) > 0.5 ? (' / True ' + hTrue.toFixed(1)) : ''));
+        html +=
+          '<div class="defect-item' + (isSel ? ' selected' : '') + '" onclick="selectDefectItem(' + d.id + ')">' +
+            '<div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">' +
+              '<strong style="font-size:11.5px; color:#0f172a;">#' + (i + 1) + ' — ' + escXml(d.tag) + ' (' + escXml(d.type) + ')</strong>' +
+              '<button class="btn btn-sm btn-outline" style="color:#b91c1c; padding:1px 6px;" onclick="event.stopPropagation(); removeDefectItem(' + d.id + ')">✕</button>' +
+            '</div>' +
+            '<div class="grid-3" style="margin-bottom:6px;">' +
+              '<div class="field"><label>Tag</label><input type="text" value="' + escXml(d.tag) + '" onchange="onDefectFieldChange(' + d.id + ', \'tag\', this.value)" /></div>' +
+              '<div class="field"><label>Zone / Location</label>' +
+                '<select onchange="onDefectFieldChange(' + d.id + ', \'loc\', this.value)">' +
+                  '<option value="POS_BEVEL"' + (d.loc === 'POS_BEVEL' ? ' selected' : '') + '>+Y Bevel</option>' +
+                  '<option value="NEG_BEVEL"' + (d.loc === 'NEG_BEVEL' ? ' selected' : '') + '>-Y Bevel</option>' +
+                  '<option value="OD_TOE"' + (d.loc === 'OD_TOE' ? ' selected' : '') + '>OD Toe (Surface)</option>' +
+                  '<option value="ID_ROOT"' + (d.loc === 'ID_ROOT' ? ' selected' : '') + '>ID Root (Surface)</option>' +
+                  '<option value="WELD_CL"' + (d.loc === 'WELD_CL' ? ' selected' : '') + '>Weld CL (Subsurf)</option>' +
+                  '<option value="SDH_CAL"' + (d.loc === 'SDH_CAL' ? ' selected' : '') + '>Cal. SDH (T-434)</option>' +
+                '</select>' +
+              '</div>' +
+              '<div class="field"><label>Description</label><input type="text" value="' + escXml(d.type) + '" onchange="onDefectFieldChange(' + d.id + ', \'type\', this.value)" /></div>' +
+            '</div>' +
+            '<div class="grid-4" style="margin-bottom:6px;">' +
+              '<div class="field"><label>Axial X (mm)</label><input type="number" value="' + d.x + '" step="1" onchange="onDefectFieldChange(' + d.id + ', \'x\', this.value)" /></div>' +
+              '<div class="field"><label>Y from CL (mm)</label><input type="number" value="' + d.y + '" step="0.5" onchange="onDefectFieldChange(' + d.id + ', \'y\', this.value)" /></div>' +
+              '<div class="field"><label>' + (isSdh ? 'Depth Z (mm)' : 'Z1 Top (mm)') + '</label><input type="number" value="' + d.z1 + '" step="0.5" onchange="onDefectFieldChange(' + d.id + ', \'z1\', this.value)" /></div>' +
+              '<div class="field"><label>' + (isSdh ? 'SDH Ø (mm)' : 'Z2 Bot (mm)') + '</label><input type="number" value="' + (isSdh ? d.dia : d.z2) + '" step="0.1" onchange="onDefectFieldChange(' + d.id + ', \'' + (isSdh ? 'dia' : 'z2') + '\', this.value)" /></div>' +
+            '</div>' +
+            '<div class="grid-3">' +
+              '<div class="field"><label>Length ℓ (mm)</label><input type="number" value="' + d.len + '" min="1" step="0.5" onchange="onDefectFieldChange(' + d.id + ', \'len\', this.value)" /></div>' +
+              '<div class="field"><label>Plan Skew (°)</label><input type="number" value="' + (d.skew || 0) + '" min="-90" max="90" step="1" onchange="onDefectFieldChange(' + d.id + ', \'skew\', this.value)" /></div>' +
+              '<div class="field"><label>Bevel Tilt (°) [' + hLabel + ']</label><input type="number" value="' + (d.tilt || 0) + '" min="-65" max="65" step="1" onchange="onDefectFieldChange(' + d.id + ', \'tilt\', this.value)" /></div>' +
+            '</div>' +
+          '</div>';
+      }
+      host.innerHTML = html;
+    }
+
+    function autoResizeBlockFromFlaws() {
+      var maxX = 250;
+      for (var i = 0; i < defects.length; i++) {
+        var endX = defects[i].x + defects[i].len / 2 + 45;
+        if (endX > maxX) maxX = endX;
+      }
+      document.getElementById('blockL').value = Math.ceil(maxX / 25) * 25;
+      onCadParamsChange();
+    }
+
+    function onBlockPurposeChange() {
+      var purpose = elVal('blockPurpose', 'PAUT_TOFD_VAL');
+      var T = numVal('blockT', 40);
+      var code = elVal('cadCodeStd', 'SEC8_DIV2');
+      if (purpose === 'PAUT_TOFD_VAL') { defects = buildAppIxDefault6List(T, code); }
+      else if (purpose === 'UT_CAL_T434') { defects = []; addCalSdhSet(); return; }
+      else { defects = buildAppIxDefault6List(T, code); addCalSdhSet(); return; }
+      renderDefectEditor();
+      renderCAD();
+    }
+
+    function onCadParamsChange() {
+      var newT = Math.max(6, numVal('blockT', 40));
+      if (lastBlockT > 0 && Math.abs(newT - lastBlockT) > 0.01) {
+        var scaleT = newT / lastBlockT;
+        for (var r = 0; r < grooveRegions.length; r++) {
+          grooveRegions[r].zStart = Math.round(grooveRegions[r].zStart * scaleT * 10) / 10;
+          grooveRegions[r].zEnd = Math.round(grooveRegions[r].zEnd * scaleT * 10) / 10;
+        }
+        if (grooveRegions.length > 0) {
+          grooveRegions[0].zStart = 0;
+          grooveRegions[grooveRegions.length - 1].zEnd = newT;
+        }
+        for (var i = 0; i < defects.length; i++) {
+          var d = defects[i];
+          if (d.loc === 'SDH_CAL') {
+            var zSdh = Math.round(d.z1 * scaleT * 10) / 10;
+            d.z1 = Math.max(1.5, Math.min(newT - 1.5, zSdh));
+            d.z2 = d.z1;
+          } else {
+            var hOrig = Math.max(0.5, d.z2 - d.z1);
+            var hNew = Math.max(0.5, Math.min(newT - 0.5, hOrig * scaleT));
+            if (d.loc === 'ID_ROOT') { d.z2 = newT; d.z1 = Math.max(0, Math.round((newT - hNew) * 10) / 10); }
+            else if (d.loc === 'OD_TOE') { d.z1 = 0; d.z2 = Math.min(newT, Math.round(hNew * 10) / 10); }
+            else {
+              var z1New = Math.max(0, Math.round(d.z1 * scaleT * 10) / 10);
+              var z2New = Math.min(newT, Math.round((z1New + hNew) * 10) / 10);
+              d.z1 = Math.min(z1New, Math.max(0, newT - 0.5));
+              d.z2 = Math.max(d.z1 + 0.5, z2New);
+            }
+          }
+        }
+        lastBlockT = newT;
+        renderGrooveRegionEditor();
+        renderDefectEditor();
+      }
+      updateCodeQualificationCard();
+      renderCAD();
+    }
+
+    function onPipeModeChange() {
+      var mode = elVal('pipeMode', 'PLATE');
+      var odEl = document.getElementById('pipeOD');
+      if (odEl) odEl.disabled = (mode === 'PLATE');
+      renderCAD();
+    }
+
+    function loadDefaultBlockPreset() {
+      document.getElementById('blockPurpose').value = 'PAUT_TOFD_VAL';
+      document.getElementById('cadCodeStd').value = 'SEC8_DIV2';
+      document.getElementById('blockId').value = 'VB-PAUT-TOFD-01';
+      document.getElementById('blockMat').value = 'SA-516 Gr.70 (P-No.1)';
+      document.getElementById('blockL').value = 400;
+      document.getElementById('blockT').value = 40;
+      document.getElementById('wingNegY').value = 150;
+      document.getElementById('wingPosY').value = 150;
+      document.getElementById('rootGap').value = 3.0;
+      document.getElementById('hazWidth').value = 5.0;
+      document.getElementById('grooveType').value = 'SINGLE_V';
+      document.getElementById('blockT2').value = '';
+      document.getElementById('blockClad').value = 0;
+      lastBlockT = 40;
+      grooveRegions = buildDefaultGrooveRegions(40);
+      defects = buildAppIxDefault6List(40, 'SEC8_DIV2');
+      renderGrooveRegionEditor();
+      renderDefectEditor();
+      updateCodeQualificationCard();
+      renderCAD();
+    }
+
+    function interpolateTable1D(x, pts) {
+      if (x <= pts[0][0]) return pts[0][1];
+      if (x >= pts[pts.length - 1][0]) return pts[pts.length - 1][1];
+      for (var i = 0; i < pts.length - 1; i++) {
+        if (x >= pts[i][0] && x <= pts[i + 1][0]) {
+          return pts[i][1] + ((x - pts[i][0]) / (pts[i + 1][0] - pts[i][0])) * (pts[i + 1][1] - pts[i][1]);
+        }
+      }
+      return pts[pts.length - 1][1];
+    }
+
+    function stepDownTable1D(x, pts) {
+      var val = pts[0][1];
+      for (var i = 0; i < pts.length; i++) { if (x >= pts[i][0] - 1e-9) val = pts[i][1]; }
+      return val;
+    }
+
+    var SEC8_T710_SURF_25_64 = [[0.00,0.031],[0.05,0.033],[0.10,0.036],[0.15,0.041],[0.20,0.047],[0.25,0.055],[0.30,0.064],[0.35,0.074],[0.40,0.083],[0.45,0.085],[0.50,0.087]];
+    var SEC8_T710_SUB_25_64  = [[0.00,0.034],[0.05,0.038],[0.10,0.043],[0.15,0.054],[0.20,0.066],[0.25,0.078],[0.30,0.090],[0.35,0.103],[0.40,0.116],[0.45,0.129],[0.50,0.143]];
+    var SEC8_T710_SURF_100_300 = [[0.00,0.019],[0.05,0.020],[0.10,0.022],[0.15,0.025],[0.20,0.028],[0.25,0.033],[0.30,0.038],[0.35,0.044],[0.40,0.050],[0.45,0.051],[0.50,0.052]];
+    var SEC8_T710_SUB_100_300  = [[0.00,0.020],[0.05,0.022],[0.10,0.025],[0.15,0.029],[0.20,0.034],[0.25,0.040],[0.30,0.047],[0.35,0.054],[0.40,0.061],[0.45,0.069],[0.50,0.076]];
+    var SEC8_T711_SURF_400 = [[0.00,5.8],[0.05,6.1],[0.10,6.7],[0.15,7.6],[0.20,8.5],[0.25,10.1],[0.30,11.6],[0.35,13.4],[0.40,15.2],[0.45,15.5],[0.50,15.8]];
+    var SEC8_T711_SUB_400  = [[0.00,6.1],[0.05,6.7],[0.10,7.6],[0.15,8.8],[0.20,10.1],[0.25,11.6],[0.30,13.4],[0.35,15.5],[0.40,17.7],[0.45,20.4],[0.50,23.2]];
+
+    var B313_R308_1_SURF_25_65  = [[0.00,0.031],[0.05,0.033],[0.10,0.036],[0.15,0.041],[0.20,0.047],[0.25,0.055],[0.30,0.064],[0.35,0.074],[0.40,0.083],[0.45,0.085],[0.50,0.087]];
+    var B313_R308_1_SURF_100_300 = [[0.00,0.019],[0.05,0.020],[0.10,0.022],[0.15,0.025],[0.20,0.028],[0.25,0.033],[0.30,0.038],[0.35,0.044],[0.40,0.050],[0.45,0.051],[0.50,0.052]];
+    var B313_R308_2_SUB_25_65   = [[0.00,0.068],[0.10,0.076],[0.20,0.086],[0.30,0.108],[0.40,0.132],[0.50,0.156],[0.60,0.180],[0.70,0.206],[0.80,0.232],[0.90,0.258],[1.00,0.286]];
+    var B313_R308_2_SUB_100_300 = [[0.00,0.040],[0.10,0.044],[0.20,0.050],[0.30,0.058],[0.40,0.066],[0.50,0.080],[0.60,0.094],[0.70,0.108],[0.80,0.122],[0.90,0.138],[1.00,0.152]];
+
+    var B311_O92_SURF_25_64   = [[0.00,0.031],[0.05,0.033],[0.10,0.036],[0.15,0.041],[0.20,0.047],[0.25,0.055],[0.30,0.064],[0.35,0.074],[0.40,0.083],[0.45,0.085],[0.50,0.087]];
+    var B311_O92_SURF_100_300 = [[0.00,0.019],[0.05,0.020],[0.10,0.022],[0.15,0.025],[0.20,0.028],[0.25,0.033],[0.30,0.038],[0.35,0.044],[0.40,0.050],[0.45,0.051],[0.50,0.052]];
+    var B311_O93_SUB_25_64    = [[0.00,0.068],[0.10,0.076],[0.20,0.086],[0.30,0.098],[0.40,0.114],[0.50,0.132],[0.60,0.156],[0.70,0.180],[0.80,0.210],[0.90,0.246],[1.00,0.286]];
+    var B311_O93_SUB_100_300  = [[0.00,0.040],[0.10,0.044],[0.20,0.050],[0.30,0.058],[0.40,0.066],[0.50,0.076],[0.60,0.088],[0.70,0.102],[0.80,0.116],[0.90,0.134],[1.00,0.152]];
+
+    var API650_TABLE_U1A = [
+      { tMin: 6,  tMax: 10, surf: [{ h: 2.0, l: 8 }, { h: 2.5, l: 4 }, { h: 3.0, l: 3 }], sub: [{ h: 2.0, l: 5 },   { h: 3.0, l: 3 },  { h: 4.0, l: null }, { h: 5.0, l: null }, { h: 6.0, l: null }] },
+      { tMin: 10, tMax: 13, surf: [{ h: 2.0, l: 8 }, { h: 2.5, l: 8 }, { h: 3.0, l: 4 }], sub: [{ h: 2.0, l: 14 },  { h: 3.0, l: 5 },  { h: 4.0, l: 4 },    { h: 5.0, l: null }, { h: 6.0, l: null }] },
+      { tMin: 13, tMax: 19, surf: [{ h: 2.0, l: 8 }, { h: 2.5, l: 8 }, { h: 3.0, l: 4 }], sub: [{ h: 2.0, l: 38 },  { h: 3.0, l: 8 },  { h: 4.0, l: 5 },    { h: 5.0, l: 4 },    { h: 6.0, l: 3 }] },
+      { tMin: 19, tMax: 25, surf: [{ h: 2.0, l: 8 }, { h: 2.5, l: 8 }, { h: 3.0, l: 4 }], sub: [{ h: 2.0, l: 75 },  { h: 3.0, l: 13 }, { h: 4.0, l: 8 },    { h: 5.0, l: 6 },    { h: 6.0, l: 5 }] },
+      { tMin: 25, tMax: 32, surf: [{ h: 2.0, l: 9 }, { h: 2.5, l: 8 }, { h: 3.0, l: 4 }], sub: [{ h: 2.0, l: 100 }, { h: 3.0, l: 20 }, { h: 4.0, l: 9 },    { h: 5.0, l: 8 },    { h: 6.0, l: 6 }] },
+      { tMin: 32, tMax: 40, surf: [{ h: 2.0, l: 9 }, { h: 2.5, l: 8 }, { h: 3.0, l: 4 }], sub: [{ h: 2.0, l: 125 }, { h: 3.0, l: 30 }, { h: 4.0, l: 10 },   { h: 5.0, l: 8 },    { h: 6.0, l: 8 }] },
+      { tMin: 40, tMax: 44, surf: [{ h: 2.0, l: 9 }, { h: 2.5, l: 8 }, { h: 3.0, l: 4 }], sub: [{ h: 2.0, l: 150 }, { h: 3.0, l: 38 }, { h: 4.0, l: 10 },   { h: 5.0, l: 9 },    { h: 6.0, l: 8 }] }
+    ];
+
+    function lookupCurve(ar, pts, mode) {
+      return mode === 'STEP_DOWN' ? stepDownTable1D(ar, pts) : interpolateTable1D(ar, pts);
+    }
+
+    function evaluateSingleFlawCode(code, t, h, l, s) {
+      var interpMode = elVal('evalInterpMode', 'LINEAR');
+      var isSurf = (s <= 0.001);
+      var reclass = false;
+      var effH = h;
+
+      if (!isSurf && s <= 0.5 * h + 1e-9) { isSurf = true; reclass = true; effH = h + s; }
+
+      if (code === 'SEC8_DIV2') {
+        if (t < 6) return { accept: false, status: 'OUT OF SCOPE', clause: 'ASME Sec. VIII Div. 2 (< 6 mm)', isSurf: isSurf, reclass: reclass, effH: effH, maxAllowH: 0, maxAllowL: 0, note: 'Outside Table 7.8 thickness range (t < 6 mm) — Apply standard workmanship / RT criteria.' };
+        var aMeas = isSurf ? effH : (effH / 2);
+        var ar = Math.min(0.50, l > 0 ? (aMeas / l) : 0.50);
+
+        if (t < 13) {
+          var aAllow = isSurf ? interpolateTable1D(t, [[6, 0.95], [10, 1.04], [13, 1.13]]) : interpolateTable1D(t, [[6, 0.48], [10, 0.52], [13, 0.57]]);
+          var maxH = isSurf ? aAllow : (2 * aAllow);
+          var ok = (aMeas <= aAllow + 1e-9) && (l <= 6.4 + 1e-9);
+          var thinFlag = (t < 12.7) ? ' ⚠ GUARDRAIL: t < 12.7 mm (1/2 in.) — verify applicability before using heavy-wall fracture tables.' : '';
+          return { accept: ok, status: ok ? 'ACCEPT' : 'REJECT', clause: 'ASME Sec. VIII Div. 2 Table 7.8 (6 ≤ t < 13 mm)', isSurf: isSurf, reclass: reclass, effH: effH, maxAllowH: maxH, maxAllowL: 6.4, note: 'Evaluated a = ' + aMeas.toFixed(2) + ' mm vs. max a_allow = ' + aAllow.toFixed(2) + ' mm (ℓ ≤ 6.4 mm).' + thinFlag };
+        }
+
+        if (t < 25) {
+          var ratioAllow = isSurf ? 0.087 : 0.143;
+          var aAllow79 = ratioAllow * t;
+          var maxH79 = isSurf ? aAllow79 : (2 * aAllow79);
+          var ok79 = (aMeas <= aAllow79 + 1e-9) && (l <= 6.4 + 1e-9);
+          return { accept: ok79, status: ok79 ? 'ACCEPT' : 'REJECT', clause: 'ASME Sec. VIII Div. 2 Table 7.9 (13 ≤ t < 25 mm)', isSurf: isSurf, reclass: reclass, effH: effH, maxAllowH: maxH79, maxAllowL: 6.4, note: 'Evaluated a/t = ' + (aMeas / t).toFixed(4) + ' vs. max ' + ratioAllow.toFixed(3) + ' (ℓ ≤ 6.4 mm).' };
+        }
+
+        function getSec8AllowA(thick, aspectRatio, surf) {
+          if (thick <= 64) return thick * interpolateTable1D(aspectRatio, surf ? SEC8_T710_SURF_25_64 : SEC8_T710_SUB_25_64);
+          if (thick < 100) {
+            var rLow = interpolateTable1D(aspectRatio, surf ? SEC8_T710_SURF_25_64 : SEC8_T710_SUB_25_64);
+            var rHigh = interpolateTable1D(aspectRatio, surf ? SEC8_T710_SURF_100_300 : SEC8_T710_SUB_100_300);
+            return thick * (rLow + ((thick - 64) / (100 - 64)) * (rHigh - rLow));
+          }
+          if (thick <= 300) return thick * interpolateTable1D(aspectRatio, surf ? SEC8_T710_SURF_100_300 : SEC8_T710_SUB_100_300);
+          if (thick < 400) {
+            var a300 = 300 * interpolateTable1D(aspectRatio, surf ? SEC8_T710_SURF_100_300 : SEC8_T710_SUB_100_300);
+            var a400 = interpolateTable1D(aspectRatio, surf ? SEC8_T711_SURF_400 : SEC8_T711_SUB_400);
+            return a300 + ((thick - 300) / (400 - 300)) * (a400 - a300);
+          }
+          return interpolateTable1D(aspectRatio, surf ? SEC8_T711_SURF_400 : SEC8_T711_SUB_400);
+        }
+
+        var aAllow8 = getSec8AllowA(t, ar, isSurf);
+        var maxH8 = isSurf ? aAllow8 : (2 * aAllow8);
+        var ok8 = (aMeas <= aAllow8 + 1e-9);
+        var clause8 = t >= 400 ? 'ASME Sec. VIII Div. 2 Table 7.11 (t ≥ 400 mm)' : (t > 300 ? 'ASME Sec. VIII Div. 2 Tables 7.10 & 7.11 (300–400 mm Interp.)' : 'ASME Sec. VIII Div. 2 Table 7.10 (25 ≤ t ≤ 300 mm)');
+        var note710FG = (t > 200) ? ' ⚠ Table 7.10 Notes (f)/(g): t > 200 mm — verify S_u ≤ 655 MPa, PWHT status & K_Ic ≥ 132 MPa√m.' : '';
+        return { accept: ok8, status: ok8 ? 'ACCEPT' : 'REJECT', clause: clause8, isSurf: isSurf, reclass: reclass, effH: effH, maxAllowH: maxH8, maxAllowL: 6.4, note: 'Aspect ratio a/ℓ = ' + (aMeas / Math.max(0.1, l)).toFixed(3) + ' → Evaluated a = ' + aMeas.toFixed(2) + ' mm vs. max a_allow = ' + aAllow8.toFixed(2) + ' mm (ℓ governed by a/ℓ; Note (e) floor = 6.4 mm).' + note710FG };
+      }
+
+      if (code === 'B31_3') {
+        if (t > 0 && t < 25.4) {
+          var maxLWork = (t <= 19) ? 6.0 : (t / 3);
+          var okWork = (l <= maxLWork + 1e-9);
+          return { accept: okWork, status: okWork ? 'ACCEPT' : 'REJECT', clause: 'ASME B31.3 Para. 344.6.2 Workmanship (T < 25.4 mm)', isSurf: isSurf, reclass: reclass, effH: effH, maxAllowH: effH, maxAllowL: maxLWork, note: 'Workmanship evaluation: Max ℓ = ' + maxLWork.toFixed(1) + ' mm (' + (t <= 19 ? 'T ≤ 19 mm' : 'T/3') + '). Verify amplitude against Notch/SDH (>80% FSH).' };
+        }
+        if (t <= 0 || t > 300) return { accept: false, status: 'OUT OF SCOPE', clause: 'ASME B31.3 App. R (25.4 ≤ Tw ≤ 300 mm)', isSurf: isSurf, reclass: reclass, effH: effH, maxAllowH: 0, maxAllowL: 0, note: 'Outside Table R308-1/R308-2 thickness range (≤ 300 mm) — Apply standard workmanship / RT criteria.' };
+        var maxAr313 = isSurf ? 0.50 : 1.00;
+        var ar313 = Math.min(maxAr313, l > 0 ? (effH / l) : maxAr313);
+        var rLow313 = lookupCurve(ar313, isSurf ? B313_R308_1_SURF_25_65 : B313_R308_2_SUB_25_65, interpMode);
+        var rHigh313 = lookupCurve(ar313, isSurf ? B313_R308_1_SURF_100_300 : B313_R308_2_SUB_100_300, interpMode);
+        var ratio313 = t <= 65 ? rLow313 : (t >= 100 ? rHigh313 : (rLow313 + ((t - 65) / (100 - 65)) * (rHigh313 - rLow313)));
+        var maxH313 = ratio313 * t;
+        var ok313 = (effH <= maxH313 + 1e-9);
+        return { accept: ok313, status: ok313 ? 'ACCEPT' : 'REJECT', clause: isSurf ? 'ASME B31.3 App. R Table R308-1 (Surface)' : 'ASME B31.3 App. R Table R308-2 (Subsurface)', isSurf: isSurf, reclass: reclass, effH: effH, maxAllowH: maxH313, maxAllowL: l, note: 'h_F/ℓ_F = ' + (effH / Math.max(0.1, l)).toFixed(3) + ' (' + interpMode + ') → Max h_F/Tw = ' + ratio313.toFixed(4) + ' (Max H = ' + maxH313.toFixed(2) + ' mm).' };
+      }
+
+      if (code === 'B31_1') {
+        if (t > 300) return { accept: false, status: 'OUT OF SCOPE', clause: 'ASME B31.1 App. O (t ≤ 300 mm)', isSurf: isSurf, reclass: reclass, effH: effH, maxAllowH: 0, maxAllowL: 0, note: 'Outside Table O-9-2/O-9-3 thickness range (t > 300 mm) — Apply standard workmanship / RT criteria.' };
+        if (t < 25) {
+          var ratioO91 = isSurf ? 0.100 : 0.286;
+          var maxHO91 = ratioO91 * t;
+          var okO91 = (effH <= maxHO91 + 1e-9) && (l <= 6.4 + 1e-9);
+          return { accept: okO91, status: okO91 ? 'ACCEPT' : 'REJECT', clause: 'ASME B31.1 App. O Table O-9-1 (t < 25 mm)', isSurf: isSurf, reclass: reclass, effH: effH, maxAllowH: maxHO91, maxAllowL: 6.4, note: 'Table O-9-1: h/t = ' + (effH / t).toFixed(4) + ' vs. max ' + ratioO91.toFixed(3) + ' and ℓ ≤ 6.4 mm.' };
+        }
+        var maxAr311 = isSurf ? 0.50 : 1.00;
+        var ar311 = Math.min(maxAr311, l > 0 ? (effH / l) : maxAr311);
+        var rLow311 = lookupCurve(ar311, isSurf ? B311_O92_SURF_25_64 : B311_O93_SUB_25_64, interpMode);
+        var rHigh311 = lookupCurve(ar311, isSurf ? B311_O92_SURF_100_300 : B311_O93_SUB_100_300, interpMode);
+        var ratio311 = t <= 64 ? rLow311 : (t >= 100 ? rHigh311 : (rLow311 + ((t - 64) / (100 - 64)) * (rHigh311 - rLow311)));
+        var maxH311 = ratio311 * t;
+        var maxL311 = 4 * t;
+        var ok311 = (effH <= maxH311 + 1e-9) && (l <= maxL311 + 1e-9);
+        return { accept: ok311, status: ok311 ? 'ACCEPT' : 'REJECT', clause: isSurf ? 'ASME B31.1 App. O Table O-9-2 (Surface)' : 'ASME B31.1 App. O Table O-9-3 (Subsurface)', isSurf: isSurf, reclass: reclass, effH: effH, maxAllowH: maxH311, maxAllowL: maxL311, note: 'h/ℓ = ' + (effH / Math.max(0.1, l)).toFixed(3) + ' → Max h/t = ' + ratio311.toFixed(4) + '; Note (c) max ℓ ≤ 4t (' + maxL311.toFixed(1) + ' mm).' };
+      }
+
+      var row650 = null;
+      for (var r = 0; r < API650_TABLE_U1A.length; r++) {
+        if (t >= API650_TABLE_U1A[r].tMin && t < API650_TABLE_U1A[r].tMax) { row650 = API650_TABLE_U1A[r]; break; }
+      }
+      if (!row650) return { accept: false, status: 'OUT OF SCOPE', clause: 'API 650 Annex U Table U.1a (6 ≤ t < 44 mm)', isSurf: isSurf, reclass: reclass, effH: effH, maxAllowH: 0, maxAllowL: 0, note: 'Outside Table U.1a thickness range (6 to < 44 mm) — Apply standard workmanship / RT criteria.' };
+      var cols = isSurf ? row650.surf : row650.sub;
+      var chosenCol = null;
+      for (var c = 0; c < cols.length; c++) { if (effH <= cols[c].h + 1e-9) { chosenCol = cols[c]; break; } }
+      if (!chosenCol || chosenCol.l === null) return { accept: false, status: 'REJECT', clause: 'API 650 Annex U Table U.1a (' + row650.tMin + ' to < ' + row650.tMax + ' mm)', isSurf: isSurf, reclass: reclass, effH: effH, maxAllowH: cols[cols.length - 1].h, maxAllowL: 0, note: 'Height h = ' + effH.toFixed(2) + ' mm is NOT ALLOWED in Table U.1a for this thickness bracket.' };
+      var ok650 = (l <= chosenCol.l + 1e-9);
+      return { accept: ok650, status: ok650 ? 'ACCEPT' : 'REJECT', clause: 'API 650 Annex U Table U.1a (' + row650.tMin + ' to < ' + row650.tMax + ' mm)', isSurf: isSurf, reclass: reclass, effH: effH, maxAllowH: chosenCol.h, maxAllowL: chosenCol.l, note: isSurf ? 'Table U.1a Footnote (b): Surface flaw must also satisfy MT/PT characterization limitations of U.6.6.2.' : 'Matched Table U.1a column h ≤ ' + chosenCol.h.toFixed(1) + ' mm → Max acceptable length ℓ = ' + chosenCol.l + ' mm.' };
+    }
+
+    function onEvalCodeChange() {
+      var code = elVal('evalCode', 'SEC8_DIV2');
+      var banner = document.getElementById('codeScopeBanner');
+      if (banner) {
+        if (code === 'SEC8_DIV2') banner.textContent = 'ASME Sec. VIII Div. 2 Part 7 (Tables 7.8–7.11; t ≥ 6 mm): Proximity S ≤ d → Surface a = 2d + S = H + S (Fig. 7.11).';
+        else if (code === 'B31_3') banner.textContent = 'ASME B31.3 App. R (25.4 ≤ Tw ≤ 300 mm) + Para. 344.6.2 Workmanship (Tw < 25.4 mm): Proximity S_F ≤ 0.5 h_F → h_F,eff = h_F + S_F.';
+        else if (code === 'B31_1') banner.textContent = 'ASME B31.1 App. O Tables O-9-1, O-9-2 & O-9-3 (t ≤ 300 mm; ℓ ≤ 4t): Proximity S_F ≤ 0.5 h_F → h_eff = h_F + S_F.';
+        else banner.textContent = 'API 650 Annex U Table U.1a (6 ≤ t < 44 mm): Proximity S ≤ 0.5 h → Surface h_eff = h + S (+ U.6.6.2 MT/PT check).';
+      }
+      runSingleFlawEval();
+    }
+
+    function toggleMultiFlawPanel() {
+      var on = boolVal('enableMultiFlawCheck', false);
+      var panel = document.getElementById('multiFlawPanel');
+      if (panel) panel.style.display = on ? 'block' : 'none';
+      runSingleFlawEval();
+    }
+
+    function evaluatePairInteraction(code, t, h1, l1, s1, h2, l2, s2, gapX, gapZ, gapY) {
+      var isSurf1 = (s1 <= 0.01);
+      var isSurf2 = (s2 <= 0.01);
+      var combined = false;
+      var aligned717 = false;
+      var ruleDetails = '';
+      var combH = Math.max(h1, h2);
+      var combL = l1 + l2 + gapX;
+      var combS = Math.min(s1, s2);
+
+      if (code === 'SEC8_DIV2') {
+        var coplanar = (gapY <= 13.0);
+        var d1 = isSurf1 ? h1 : (h1 / 2);
+        var d2 = isSurf2 ? h2 : (h2 / 2);
+        var limX = (isSurf1 || isSurf2) ? Math.max(isSurf1 ? 0.5 * d1 : d1, isSurf2 ? 0.5 * d2 : d2) : Math.max(d1, d2);
+        var limZ = Math.max(d1, d2);
+        if (coplanar && gapX <= limX && gapZ <= limZ) {
+          combined = true;
+          combH = h1 + h2 + gapZ;
+          if (isSurf1 || isSurf2) {
+            combS = 0;
+            ruleDetails = 'Figs. 7.14–7.16: Combined flaw locked as Surface (one flaw is surface-connected).';
+          } else if (combS > 0 && combS < 0.2 * combH) {
+            combH = combH + combS;
+            combS = 0;
+            ruleDetails = 'Figs. 7.14–7.16: ΔY=' + gapY.toFixed(1) + '≤13 mm, ΔX=' + gapX.toFixed(1) + '≤' + limX.toFixed(1) + ' mm, ΔZ=' + gapZ.toFixed(1) + '≤' + limZ.toFixed(1) + ' mm (and S < 0.2·H_comb → Reclassified as Surface).';
+          } else {
+            ruleDetails = 'Figs. 7.14–7.16: ΔY=' + gapY.toFixed(1) + '≤13 mm, ΔX=' + gapX.toFixed(1) + '≤' + limX.toFixed(1) + ' mm, ΔZ=' + gapZ.toFixed(1) + '≤' + limZ.toFixed(1) + ' mm.';
+          }
+        } else if (coplanar && gapX <= 0.001 && gapZ > limZ) {
+          aligned717 = true;
+          ruleDetails = 'Fig. 7.17 Multiple Aligned Planar Flaws (ΔY=' + gapY.toFixed(1) + '≤13 mm, overlapping axially): Evaluated separately for length, and average depth checked against (a_allow1 + a_allow2)/2.';
+        } else {
+          ruleDetails = 'Figs. 7.14–7.16 Limits: ΔY ≤ 13 mm (actual ' + gapY.toFixed(1) + '), ΔX ≤ ' + limX.toFixed(1) + ' mm (actual ' + gapX.toFixed(1) + '), ΔZ ≤ ' + limZ.toFixed(1) + ' mm (actual ' + gapZ.toFixed(1) + ').';
+        }
+      } else if (code === 'B31_3') {
+        var limY313 = Math.min(12.7, 0.5 * t);
+        var limH313 = Math.max(h1, h2);
+        if (gapY <= limY313 && gapX < limH313 && gapZ < limH313) { combined = true; combH = h1 + h2 + gapZ; }
+        ruleDetails = 'B31.3 App. R Rules (1)–(3): ΔY ≤ min(12.7, 0.5Tw)=' + limY313.toFixed(1) + ' mm (actual ' + gapY.toFixed(1) + '), ΔX < max(h1,h2)=' + limH313.toFixed(1) + ' mm (actual ' + gapX.toFixed(1) + '), ΔZ < ' + limH313.toFixed(1) + ' mm (actual ' + gapZ.toFixed(1) + ').';
+      } else if (code === 'B31_1') {
+        var limY311 = Math.min(13.0, 0.5 * t);
+        var limH311 = Math.max(h1, h2);
+        if (gapY <= limY311 && gapX < limH311 && gapZ < limH311) { combined = true; combH = h1 + h2 + gapZ; }
+        ruleDetails = 'B31.1 App. O(b) Rules (1)–(3): ΔY ≤ min(13, 0.5t)=' + limY311.toFixed(1) + ' mm (actual ' + gapY.toFixed(1) + '), ΔX < max(h1,h2)=' + limH311.toFixed(1) + ' mm (actual ' + gapX.toFixed(1) + '), ΔZ < ' + limH311.toFixed(1) + ' mm (actual ' + gapZ.toFixed(1) + ').';
+      } else {
+        var limL650 = Math.max(l1, l2);
+        var limH650 = Math.max(h1, h2);
+        if (gapY <= 13.0 && gapX < limL650 && gapZ < limH650) { combined = true; combH = h1 + h2 + gapZ; }
+        ruleDetails = 'API 650 U.6.5.1–U.6.5.3: ΔY ≤ 13 mm (actual ' + gapY.toFixed(1) + '), ΔX < max(ℓ1,ℓ2)=' + limL650.toFixed(1) + ' mm (actual ' + gapX.toFixed(1) + '), ΔZ < max(h1,h2)=' + limH650.toFixed(1) + ' mm (actual ' + gapZ.toFixed(1) + ').';
+      }
+
+      return { combined: combined, aligned717: aligned717, ruleDetails: ruleDetails, combH: combH, combL: combL, combS: combS };
+    }
+
+    function runSingleFlawEval() {
+      var code = elVal('evalCode', 'SEC8_DIV2');
+      var t1 = numVal('evalT', 40);
+      var t2Raw = document.getElementById('evalT2') ? parseFloat(document.getElementById('evalT2').value) : NaN;
+      var t = (!isNaN(t2Raw) && t2Raw > 0) ? Math.min(t1, t2Raw) : t1;
+      var tClad = numVal('evalClad', 0);
+      var h = numVal('evalH', 3.5);
+      var l = numVal('evalL', 15.0);
+      var sRaw = numVal('evalS', 2.5);
+      var s = Math.max(0, sRaw - tClad);
+
+      var res = evaluateSingleFlawCode(code, t, h, l, s);
+      var host = document.getElementById('singleVerdictHost');
+      if (!host) return;
+
+      var govInfo = (!isNaN(t2Raw) && t2Raw > 0 ? ' (gov. min=' + t.toFixed(1) + ' mm)' : '') +
+                    (tClad > 0 ? ' | Clad Datum S=' + s.toFixed(2) + ' mm' : '');
+
+      var multiOn = boolVal('enableMultiFlawCheck', false);
+      if (!multiOn) {
+        host.className = 'verdict-box ' + (res.accept ? 'verdict-accept' : 'verdict-reject');
+        host.innerHTML =
+          '<div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">' +
+            '<strong style="font-size:14px;">Code Evaluation Verdict (Single Flaw)</strong>' +
+            '<span class="' + (res.accept ? 'pill-accept' : 'pill-reject') + '">' + res.status + '</span>' +
+          '</div>' +
+          '<div style="font-size:12px; line-height:1.55;">' +
+            '<div><strong>Governing Clause:</strong> ' + res.clause + govInfo + '</div>' +
+            '<div><strong>Evaluated Flaw Type:</strong> ' + (res.isSurf ? 'Surface Flaw' : 'Subsurface Flaw') + (res.reclass ? ' <span style="color:#b45309; font-weight:800;">(Proximity Reclassified!)</span>' : '') + '</div>' +
+            '<div><strong>Effective Height H_eff:</strong> ' + res.effH.toFixed(2) + ' mm (Max Allowable H: ' + res.maxAllowH.toFixed(2) + ' mm)</div>' +
+            '<div><strong>Measured Length ℓ:</strong> ' + l.toFixed(1) + ' mm (Max Allowable ℓ: ' + res.maxAllowL.toFixed(1) + ' mm)</div>' +
+            (res.note ? '<div style="margin-top:6px; padding:5px 7px; background:#fffbeb; border:1px solid #fcd34d; border-radius:5px; font-weight:700; color:#92400e;">' + res.note + '</div>' : '') +
+          '</div>';
+        return;
+      }
+
+      var h2 = numVal('evalH2', 3.5);
+      var l2 = numVal('evalL2', 14.0);
+      var s2 = Math.max(0, numVal('evalS2', 4.0) - tClad);
+      var gapX = numVal('evalGapX', 3.0);
+      var gapZ = numVal('evalGapZ', 1.5);
+      var gapY = numVal('evalGapY', 4.0);
+
+      var inter = evaluatePairInteraction(code, t, h, l, s, h2, l2, s2, gapX, gapZ, gapY);
+      var res2 = evaluateSingleFlawCode(code, t, h2, l2, s2);
+
+      if (inter.combined) {
+        var resComb = evaluateSingleFlawCode(code, t, inter.combH, inter.combL, inter.combS);
+        host.className = 'verdict-box ' + (resComb.accept ? 'verdict-accept' : 'verdict-reject');
+        host.innerHTML =
+          '<div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">' +
+            '<strong style="font-size:14px;">Multiple-Flaw Grouping Decision</strong>' +
+            '<span class="pill-reject" style="background:#b45309;">COMBINED INTO SINGLE FLAW</span>' +
+          '</div>' +
+          '<div style="font-size:12px; line-height:1.55;">' +
+            '<div style="margin-bottom:6px; padding:6px 8px; background:#fef3c7; border:1px solid #f59e0b; border-radius:6px; color:#92400e; font-weight:700;">' +
+              '⚠ <strong>Result: COMBINED</strong> — Flaws #1 &amp; #2 violate isolation spacing and must be evaluated as a single bounding envelope.<br/>' +
+              '<span style="font-weight:600;">' + inter.ruleDetails + '</span>' +
+            '</div>' +
+            '<div><strong>Combined Envelope Dimensions:</strong> H_comb = <strong>' + inter.combH.toFixed(2) + ' mm</strong> | ℓ_comb = <strong>' + inter.combL.toFixed(1) + ' mm</strong> | S_comb = <strong>' + inter.combS.toFixed(2) + ' mm</strong></div>' +
+            '<div><strong>Combined Flaw Verdict (' + resComb.clause + '):</strong> <span class="' + (resComb.accept ? 'pill-accept' : 'pill-reject') + '">' + resComb.status + '</span> (Max Allow H = ' + resComb.maxAllowH.toFixed(2) + ' mm, Max Allow ℓ = ' + resComb.maxAllowL.toFixed(1) + ' mm)</div>' +
+            (resComb.note ? '<div style="margin-top:5px; font-weight:700; color:#92400e;">' + resComb.note + '</div>' : '') +
+          '</div>';
+      } else {
+        var bothPass = res.accept && res2.accept;
+        var extra717 = '';
+        if (inter.aligned717) {
+          var a1 = res.isSurf ? res.effH : (res.effH / 2);
+          var a2 = res2.isSurf ? res2.effH : (res2.effH / 2);
+          var al1 = res.isSurf ? res.maxAllowH : (res.maxAllowH / 2);
+          var al2 = res2.isSurf ? res2.maxAllowH : (res2.maxAllowH / 2);
+          var avgLim = (al1 + al2) / 2;
+          var ok717 = ((a1 + a2) <= avgLim + 0.001);
+          bothPass = bothPass && ok717;
+          extra717 = '<div><strong>Fig. 7.17 Aligned Depth Check:</strong> (a₁ + a₂) = ' + (a1 + a2).toFixed(2) + ' mm vs. (a_allow1 + a_allow2)/2 = ' + avgLim.toFixed(2) + ' mm → <strong>' + (ok717 ? 'PASS' : 'FAIL') + '</strong></div>';
+        }
+        host.className = 'verdict-box ' + (bothPass ? 'verdict-accept' : 'verdict-reject');
+        host.innerHTML =
+          '<div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">' +
+            '<strong style="font-size:14px;">Multiple-Flaw Grouping Decision</strong>' +
+            '<span class="pill-accept" style="background:#0f766e;">SEPARATE FLAWS (ISOLATED)</span>' +
+          '</div>' +
+          '<div style="font-size:12px; line-height:1.55;">' +
+            '<div style="margin-bottom:6px; padding:6px 8px; background:#ecfdf5; border:1px solid #6ee7b7; border-radius:6px; color:#065f46; font-weight:700;">' +
+              '✓ <strong>Result: SEPARATE</strong> — Flaws #1 &amp; #2 satisfy code spacing limits and are evaluated individually.<br/>' +
+              '<span style="font-weight:600;">' + inter.ruleDetails + '</span>' +
+            '</div>' +
+            '<div><strong>Flaw #1 (' + (res.isSurf ? 'Surface' : 'Subsurface') + '):</strong> H_eff = ' + res.effH.toFixed(2) + ' mm (Max ' + res.maxAllowH.toFixed(2) + ' mm), ℓ = ' + l.toFixed(1) + ' mm → <span class="' + (res.accept ? 'pill-accept' : 'pill-reject') + '">' + res.status + '</span></div>' +
+            '<div><strong>Flaw #2 (' + (res2.isSurf ? 'Surface' : 'Subsurface') + '):</strong> H_eff = ' + res2.effH.toFixed(2) + ' mm (Max ' + res2.maxAllowH.toFixed(2) + ' mm), ℓ = ' + l2.toFixed(1) + ' mm → <span class="' + (res2.accept ? 'pill-accept' : 'pill-reject') + '">' + res2.status + '</span></div>' +
+            extra717 +
+          '</div>';
+      }
+    }
+
+    function renderCAD() {
+      var host = document.getElementById('cadSvgHost');
+      if (!host) return;
+
+      var L = numVal('blockL', 400);
+      var T = numVal('blockT', 40);
+      var negY = numVal('wingNegY', 150);
+      var posY = numVal('wingPosY', 150);
+      var W = negY + posY;
+      var hazW = numVal('hazWidth', 5.0);
+      var capH = numVal('capHeight', 2.0);
+      var rootP = numVal('rootPen', 1.5);
+      var capFlush = boolVal('capFlush', false);
+      var rootFlush = boolVal('rootFlush', false);
+      var showPlanLabels = boolVal('showPlanLabels', true);
+      var showSectionLabels = boolVal('showSectionLabels', true);
+      var showHaz = boolVal('showHazOverlay', true);
+
+      var blockId = elVal('blockId', 'VB-PAUT-TOFD-01');
+      var blockMat = elVal('blockMat', 'SA-516 Gr.70');
+      var clientRef = elVal('clientRef', 'ADNOC / EPC');
+      var docNo = elVal('docNo', 'NDT-PAUT-VB-001');
+      var prepBy = elVal('prepBy', 'Jigarbhai Mehta');
+      var apprBy = elVal('apprBy', 'Jigarbhai Mehta (PCN L3)');
+      var heatNo = elVal('heatNo', 'HT-2026-041');
+      var surfaceRa = elVal('surfaceRa', 'Ra ≤ 6.3 µm');
+      var machTol = elVal('machTol', '±0.5 mm');
+      var dwgStatus = elVal('dwgStatus', 'APPROVED FOR FAB');
+      var weldProc = elVal('weldProcess', 'GTAW + SMAW / SAW');
+      var codeStd = elVal('cadCodeStd', 'SEC8_DIV2');
+
+      var prof = computeGrooveProfile();
+      var qual = computeCodeQualifiedRanges(T);
+
+      var envHost = document.getElementById('envelopeStatusHost');
+      if (envHost) {
+        var oob = [];
+        for (var c = 0; c < defects.length; c++) {
+          var df = defects[c];
+          if (df.x - df.len / 2 < 10 || df.x + df.len / 2 > L - 10) oob.push(df.tag + ' (X)');
+          if (df.y < -negY + 10 || df.y > posY - 10) oob.push(df.tag + ' (Y)');
+          if (df.z1 < 0 || df.z2 > T) oob.push(df.tag + ' (Z)');
+        }
+        if (oob.length > 0) {
+          envHost.innerHTML = '<div class="env-strip env-warn">⚠ Boundary Alert: ' + oob.join(', ') + ' near block edge.</div>';
+        } else {
+          envHost.innerHTML = '<div class="env-strip env-pass">✓ Block Envelope OK: All ' + defects.length + ' reflectors sit inside L=' + L + ' × W=' + W + ' × T=' + T + ' mm.</div>';
+        }
+      }
+
+      var sheetW = 1400, sheetH = 990;
+      var s = [];
+      s.push('<svg id="flawCadSvg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ' + sheetW + ' ' + sheetH + '">');
+      s.push('<defs>');
+      s.push('<pattern id="hatchSteel" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="8" stroke="#cbd5e1" stroke-width="1.2"/></pattern>');
+      s.push('<pattern id="weldFill" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(-45)"><line x1="0" y1="0" x2="0" y2="6" stroke="#93c5fd" stroke-width="1.2"/></pattern>');
+      s.push('</defs>');
+
+      s.push('<rect x="10" y="10" width="' + (sheetW - 20) + '" height="' + (sheetH - 20) + '" fill="#ffffff" stroke="#0f172a" stroke-width="2.5"/>');
+      s.push('<rect x="18" y="18" width="' + (sheetW - 36) + '" height="' + (sheetH - 36) + '" fill="none" stroke="#0f172a" stroke-width="1"/>');
+
+      // 1. TOP PLAN VIEW
+      var planBoxX = 95, planBoxY = 95, planBoxW = 730, planBoxH = 380;
+      var scalePlan = Math.min(planBoxW / L, planBoxH / W);
+      var drawPlanW = L * scalePlan;
+      var drawPlanH = W * scalePlan;
+      var pLeft = planBoxX + (planBoxW - drawPlanW) / 2;
+      var pTop = planBoxY + (planBoxH - drawPlanH) / 2;
+      var pWeldY = pTop + posY * scalePlan;
+
+      s.push('<g id="planViewGroup" data-pleft="' + pLeft + '" data-ptop="' + pTop + '" data-pweldy="' + pWeldY + '" data-scale="' + scalePlan + '">');
+      s.push('<text x="' + pLeft + '" y="' + (pTop - 42) + '" font-size="14" font-weight="800" fill="#0f172a">1. TOP PLAN VIEW (L × W = ' + L + ' × ' + W + ' mm) — CLICK &amp; DRAG FLAWS TO REPOSITION</text>');
+      s.push('<rect x="' + pLeft + '" y="' + pTop + '" width="' + drawPlanW + '" height="' + drawPlanH + '" fill="#f8fafc" stroke="#0f172a" stroke-width="2"/>');
+
+      var capTopY = pWeldY - prof.topPosY * scalePlan;
+      var capBotY = pWeldY - prof.topNegY * scalePlan;
+      if (showHaz) {
+        s.push('<rect x="' + pLeft + '" y="' + (capTopY - hazW * scalePlan) + '" width="' + drawPlanW + '" height="' + ((prof.topPosY - prof.topNegY + 2 * hazW) * scalePlan) + '" fill="#fef3c7" opacity="0.65"/>');
+        s.push('<rect x="' + pLeft + '" y="' + capTopY + '" width="' + drawPlanW + '" height="' + ((prof.topPosY - prof.topNegY) * scalePlan) + '" fill="#dbeafe" opacity="0.8"/>');
+      }
+      s.push('<line x1="' + pLeft + '" y1="' + capTopY + '" x2="' + (pLeft + drawPlanW) + '" y2="' + capTopY + '" stroke="#2563eb" stroke-width="1.2"/>');
+      s.push('<line x1="' + pLeft + '" y1="' + capBotY + '" x2="' + (pLeft + drawPlanW) + '" y2="' + capBotY + '" stroke="#2563eb" stroke-width="1.2"/>');
+
+      s.push('<line x1="' + (pLeft - 14) + '" y1="' + pWeldY + '" x2="' + (pLeft + drawPlanW + 14) + '" y2="' + pWeldY + '" stroke="#dc2626" stroke-width="1.3" stroke-dasharray="10,4,2,4"/>');
+      s.push('<text x="' + (pLeft + drawPlanW + 18) + '" y="' + (pWeldY + 4) + '" font-size="11" font-weight="800" fill="#dc2626">WELD CL (Y=0)</text>');
+      s.push('<text x="' + (pLeft - 52) + '" y="' + (pTop + 14) + '" font-size="10.5" font-weight="700" fill="#334155">+Y (' + posY + ')</text>');
+      s.push('<text x="' + (pLeft - 52) + '" y="' + (pTop + drawPlanH - 4) + '" font-size="10.5" font-weight="700" fill="#334155">-Y (' + negY + ')</text>');
+
+      s.push('<line x1="' + pLeft + '" y1="' + (pTop - 16) + '" x2="' + (pLeft + drawPlanW) + '" y2="' + (pTop - 16) + '" stroke="#0f172a" stroke-width="1.2"/>');
+      s.push('<line x1="' + pLeft + '" y1="' + (pTop - 22) + '" x2="' + pLeft + '" y2="' + (pTop - 6) + '" stroke="#0f172a" stroke-width="1.2"/>');
+      s.push('<line x1="' + (pLeft + drawPlanW) + '" y1="' + (pTop - 22) + '" x2="' + (pLeft + drawPlanW) + '" y2="' + (pTop - 6) + '" stroke="#0f172a" stroke-width="1.2"/>');
+      s.push('<rect x="' + (pLeft + drawPlanW / 2 - 42) + '" y="' + (pTop - 25) + '" width="84" height="16" fill="#ffffff"/>');
+      s.push('<text x="' + (pLeft + drawPlanW / 2) + '" y="' + (pTop - 13) + '" text-anchor="middle" font-size="11" font-weight="800" fill="#0f172a">L = ' + L + ' mm</text>');
+
+      s.push('<line x1="' + (pLeft - 22) + '" y1="' + pTop + '" x2="' + (pLeft - 22) + '" y2="' + (pTop + drawPlanH) + '" stroke="#0f172a" stroke-width="1.2"/>');
+      s.push('<text x="' + (pLeft - 28) + '" y="' + (pTop + drawPlanH / 2) + '" text-anchor="middle" font-size="11" font-weight="800" fill="#0f172a" transform="rotate(-90 ' + (pLeft - 28) + ' ' + (pTop + drawPlanH / 2) + ')">W = ' + W + ' mm</text>');
+
+      for (var i = 0; i < defects.length; i++) {
+        var d = defects[i];
+        var cx = pLeft + d.x * scalePlan;
+        var cy = pWeldY - d.y * scalePlan;
+        var isSdh = (d.loc === 'SDH_CAL');
+        var isSurf = (!isSdh && (d.z1 <= 0.1 || d.z2 >= T - 0.1 || d.loc === 'OD_TOE' || d.loc === 'ID_ROOT'));
+        var col = isSdh ? '#0369a1' : (isSurf ? '#dc2626' : '#047857');
+        var isSel = (d.id === selectedDefectId);
+        var lenPx = Math.max(8, d.len * scalePlan);
+        var thickPx = isSdh ? Math.max(4, (d.dia || 3.2) * scalePlan) : 4.5;
+        var skewDeg = -(d.skew || 0);
+
+        s.push('<g class="cad-flaw-drag" data-flaw-id="' + d.id + '" style="cursor:grab;">');
+        s.push('<g transform="translate(' + cx.toFixed(1) + ',' + cy.toFixed(1) + ') rotate(' + skewDeg + ')">');
+        if (isSel) {
+          s.push('<rect x="' + (-lenPx / 2 - 4) + '" y="' + (-thickPx / 2 - 4) + '" width="' + (lenPx + 8) + '" height="' + (thickPx + 8) + '" rx="3" fill="none" stroke="#2563eb" stroke-width="2" stroke-dasharray="3,2"/>');
+        }
+        s.push('<rect x="' + (-lenPx / 2) + '" y="' + (-thickPx / 2) + '" width="' + lenPx + '" height="' + thickPx + '" rx="1.5" fill="' + col + '" stroke="#0f172a" stroke-width="0.9"/>');
+        s.push('</g>');
+
+        if (showPlanLabels) {
+          var tier = i % 3;
+          var labelY = (i % 2 === 0) ? (cy - 12 - tier * 15) : (cy + 18 + tier * 15);
+          var skewTxt = (d.skew && Math.abs(d.skew) > 0) ? (' [' + d.skew + '°]') : '';
+          var lblTxt = '#' + (i + 1) + ' ' + d.tag + skewTxt;
+          var lblW = Math.max(54, lblTxt.length * 5.2 + 8);
+          s.push('<line x1="' + cx + '" y1="' + cy + '" x2="' + cx + '" y2="' + (labelY - (i % 2 === 0 ? 0 : 9)) + '" stroke="' + col + '" stroke-width="0.6" opacity="0.55"/>');
+          s.push('<rect x="' + (cx - lblW / 2) + '" y="' + (labelY - 10) + '" width="' + lblW + '" height="13" rx="3" fill="#ffffff" stroke="' + col + '" stroke-width="1"/>');
+          s.push('<text x="' + cx + '" y="' + labelY + '" text-anchor="middle" font-size="8.8" font-weight="800" fill="' + col + '">' + escXml(lblTxt) + '</text>');
+        }
+        s.push('</g>');
+      }
+      s.push('</g>');
+
+      // 2. TRANSVERSE CROSS-SECTION VIEW (ENLARGED + ZERO-CROSSING LEADERS)
+      var secBoxX = 65, secBoxY = 530, secBoxW = 685, secBoxH = 400;
+      var scaleSecX = Math.min((secBoxW - 60) / W, 2.35);
+      var targetPlateH = Math.min(220, Math.max(150, T * 4.2));
+      var scaleSecZ = Math.min(targetPlateH / Math.max(6, T), (secBoxH - 125) / Math.max(6, T));
+      var drawSecW = W * scaleSecX;
+      var drawSecH = T * scaleSecZ;
+      var sLeft = secBoxX + (secBoxW - drawSecW) / 2;
+      var sTop = secBoxY + 55 + (secBoxH - 95 - drawSecH) / 2;
+      var sWeldX = sLeft + negY * scaleSecX;
+
+      var pipeMode = elVal('pipeMode', 'PLATE');
+      var pipeOD = Math.max(50, numVal('pipeOD', 323.9));
+      var t2El = document.getElementById('blockT2');
+      var t2Val = (t2El && t2El.value !== '' && !isNaN(parseFloat(t2El.value))) ? Math.max(6, parseFloat(t2El.value)) : T;
+      var misOff = numVal('mismatchOffset', 0);
+      var tClad = Math.max(0, numVal('blockClad', 0));
+      var drawSecH2 = t2Val * scaleSecZ;
+      var sTopRight = sTop + misOff * scaleSecZ;
+      var modeTag = pipeMode === 'PIPE_AXIAL' ? ('AXIAL PIPE Ø' + pipeOD + ' mm') : (pipeMode === 'PIPE_CIRC' ? ('CIRC. PIPE Ø' + pipeOD + ' mm') : 'FLAT PLATE');
+
+      s.push('<text x="' + sLeft + '" y="' + (secBoxY - 4) + '" font-size="13.5" font-weight="800" fill="#0f172a">2. TRANSVERSE CROSS-SECTION (' + modeTag + ' | T₁=' + T + (t2Val !== T ? ' / T₂=' + t2Val : '') + ' mm' + (tClad > 0 ? ' + Clad ' + tClad : '') + ')</text>');
+
+      if (pipeMode === 'PIPE_AXIAL') {
+        var rOutPx = (pipeOD / 2) * scaleSecX;
+        var arcDrop = Math.min(48, (drawSecW * drawSecW) / (8 * Math.max(120, rOutPx)));
+        var pathL = 'M ' + sLeft + ' ' + (sTop + arcDrop) + ' Q ' + ((sLeft + sWeldX) / 2) + ' ' + sTop + ' ' + sWeldX + ' ' + sTop +
+                    ' L ' + sWeldX + ' ' + (sTop + drawSecH) + ' Q ' + ((sLeft + sWeldX) / 2) + ' ' + (sTop + drawSecH) + ' ' + sLeft + ' ' + (sTop + drawSecH + arcDrop) + ' Z';
+        var pathR = 'M ' + sWeldX + ' ' + sTopRight + ' Q ' + ((sWeldX + sLeft + drawSecW) / 2) + ' ' + sTopRight + ' ' + (sLeft + drawSecW) + ' ' + (sTopRight + arcDrop) +
+                    ' L ' + (sLeft + drawSecW) + ' ' + (sTopRight + drawSecH2 + arcDrop) + ' Q ' + ((sWeldX + sLeft + drawSecW) / 2) + ' ' + (sTopRight + drawSecH2) + ' ' + sWeldX + ' ' + (sTopRight + drawSecH2) + ' Z';
+        s.push('<path d="' + pathL + '" fill="url(#hatchSteel)" stroke="#0f172a" stroke-width="2.1"/>');
+        s.push('<path d="' + pathR + '" fill="url(#hatchSteel)" stroke="#0f172a" stroke-width="2.1"/>');
+      } else {
+        s.push('<rect x="' + sLeft + '" y="' + sTop + '" width="' + (sWeldX - sLeft) + '" height="' + drawSecH + '" fill="url(#hatchSteel)" stroke="#0f172a" stroke-width="2.1"/>');
+        s.push('<rect x="' + sWeldX + '" y="' + sTopRight + '" width="' + (sLeft + drawSecW - sWeldX) + '" height="' + drawSecH2 + '" fill="url(#hatchSteel)" stroke="#0f172a" stroke-width="2.1"/>');
+        if (pipeMode === 'PIPE_CIRC') {
+          s.push('<text x="' + (sLeft + 8) + '" y="' + (sTop - 8) + '" font-size="9.5" font-weight="800" fill="#1d4ed8">PIPE OD = ' + pipeOD + ' mm (Curved along X-axis / Plan View)</text>');
+        }
+      }
+
+      if (tClad > 0) {
+        var cladPx = Math.max(4, tClad * scaleSecZ);
+        s.push('<rect x="' + sLeft + '" y="' + (sTop + drawSecH - cladPx) + '" width="' + (sWeldX - sLeft) + '" height="' + cladPx + '" fill="#fde68a" stroke="#b45309" stroke-width="1"/>');
+        s.push('<rect x="' + sWeldX + '" y="' + (sTopRight + drawSecH2 - cladPx) + '" width="' + (sLeft + drawSecW - sWeldX) + '" height="' + cladPx + '" fill="#fde68a" stroke="#b45309" stroke-width="1"/>');
+        s.push('<text x="' + (sLeft + 10) + '" y="' + (sTop + drawSecH + 14) + '" font-size="9" font-weight="800" fill="#b45309">CLADDING t_clad = ' + tClad + ' mm</text>');
+      }
+
+      var polyPts = [];
+      for (var p = 0; p < prof.ptsNeg.length; p++) {
+        polyPts.push((sWeldX + prof.ptsNeg[p].y * scaleSecX).toFixed(1) + ',' + (sTop + prof.ptsNeg[p].z * scaleSecZ).toFixed(1));
+      }
+      for (var q = prof.ptsPos.length - 1; q >= 0; q--) {
+        polyPts.push((sWeldX + prof.ptsPos[q].y * scaleSecX).toFixed(1) + ',' + (sTop + prof.ptsPos[q].z * scaleSecZ).toFixed(1));
+      }
+      s.push('<polygon points="' + polyPts.join(' ') + '" fill="url(#weldFill)" stroke="#1d4ed8" stroke-width="1.8"/>');
+
+      var xCapL = sWeldX + prof.topNegY * scaleSecX;
+      var xCapR = sWeldX + prof.topPosY * scaleSecX;
+      if (!capFlush && capH > 0) {
+        var capPeakY = sTop - capH * scaleSecZ * 1.1;
+        s.push('<path d="M ' + xCapL + ' ' + sTop + ' Q ' + sWeldX + ' ' + capPeakY + ' ' + xCapR + ' ' + sTop + '" fill="#dbeafe" stroke="#1d4ed8" stroke-width="1.6"/>');
+      }
+      var xRootL = sWeldX + prof.botNegY * scaleSecX;
+      var xRootR = sWeldX + prof.botPosY * scaleSecX;
+      if (!rootFlush && rootP > 0) {
+        var rootPeakY = sTop + drawSecH + rootP * scaleSecZ * 1.1;
+        s.push('<path d="M ' + xRootL + ' ' + (sTop + drawSecH) + ' Q ' + sWeldX + ' ' + rootPeakY + ' ' + xRootR + ' ' + (sTop + drawSecH) + '" fill="#dbeafe" stroke="#1d4ed8" stroke-width="1.6"/>');
+      }
+
+      s.push('<line x1="' + sWeldX + '" y1="' + (sTop - 24) + '" x2="' + sWeldX + '" y2="' + (sTop + drawSecH + 24) + '" stroke="#dc2626" stroke-width="1.4" stroke-dasharray="8,3,2,3"/>');
+      s.push('<text x="' + sWeldX + '" y="' + (sTop - 29) + '" text-anchor="middle" font-size="11" font-weight="800" fill="#dc2626">CL (Y=0)</text>');
+
+      s.push('<line x1="' + (sLeft + drawSecW + 16) + '" y1="' + sTop + '" x2="' + (sLeft + drawSecW + 16) + '" y2="' + (sTop + drawSecH) + '" stroke="#0f172a" stroke-width="1.4"/>');
+      s.push('<text x="' + (sLeft + drawSecW + 24) + '" y="' + (sTop + drawSecH / 2 + 4) + '" font-size="11.5" font-weight="800" fill="#0f172a">T = ' + T + ' mm</text>');
+
+      var secCalloutsLeft = [];
+      var secCalloutsRight = [];
+      for (var m = 0; m < defects.length; m++) {
+        var dm = defects[m];
+        var sx = sWeldX + dm.y * scaleSecX;
+        var isSdhM = (dm.loc === 'SDH_CAL');
+        var isSurfM = (!isSdhM && (dm.z1 <= 0.1 || dm.z2 >= T - 0.1 || dm.loc === 'OD_TOE' || dm.loc === 'ID_ROOT'));
+        var colM = isSdhM ? '#0369a1' : (isSurfM ? '#dc2626' : '#047857');
+        var anchorY;
+
+        if (isSdhM) {
+          anchorY = sTop + dm.z1 * scaleSecZ;
+          var rad = Math.max(4.5, ((dm.dia || 3.2) / 2) * scaleSecX);
+          s.push('<circle cx="' + sx.toFixed(1) + '" cy="' + anchorY.toFixed(1) + '" r="' + rad.toFixed(1) + '" fill="' + colM + '" stroke="#0f172a" stroke-width="1.1"/>');
+        } else {
+          anchorY = sTop + ((dm.z1 + dm.z2) / 2) * scaleSecZ;
+          var hPx = Math.max(8, (dm.z2 - dm.z1) * scaleSecZ);
+          var wPx = 5.2;
+          var tiltDeg = -(dm.tilt || 0);
+          s.push('<g transform="translate(' + sx.toFixed(1) + ',' + anchorY.toFixed(1) + ') rotate(' + tiltDeg + ')">');
+          s.push('<rect x="' + (-wPx / 2) + '" y="' + (-hPx / 2) + '" width="' + wPx + '" height="' + hPx + '" rx="1.2" fill="' + colM + '" stroke="#0f172a" stroke-width="1"/>');
+          s.push('</g>');
+        }
+
+        if (showSectionLabels) {
+          var item = { idx: m + 1, tag: dm.tag, sx: sx, ay: anchorY, col: colM };
+          if (dm.y < -0.1 || (Math.abs(dm.y) <= 0.1 && (m % 2 === 1))) secCalloutsLeft.push(item);
+          else secCalloutsRight.push(item);
+        }
+      }
+
+      if (showSectionLabels) {
+        function renderSideColumn(list, isRight) {
+          list.sort(function (a, b) { return a.ay - b.ay; });
+          var minGap = 24;
+          var colTop = sTop - 4;
+          var colBot = sTop + drawSecH + 8;
+          for (var i = 0; i < list.length; i++) list[i].ly = Math.max(colTop, Math.min(colBot, list[i].ay));
+          for (var i = 1; i < list.length; i++) {
+            if (list[i].ly - list[i - 1].ly < minGap) list[i].ly = list[i - 1].ly + minGap;
+          }
+          if (list.length > 0 && list[list.length - 1].ly > colBot) {
+            var shift = list[list.length - 1].ly - colBot;
+            for (var i = 0; i < list.length; i++) list[i].ly -= shift;
+          }
+          var shelfX = isRight ? (sWeldX + 120) : (sWeldX - 120);
+          var elbowBase = isRight ? (sWeldX + 78) : (sWeldX - 78);
+          for (var i = 0; i < list.length; i++) {
+            var it = list[i];
+            var ex = isRight ? (elbowBase + (i % 3) * 10) : (elbowBase - (i % 3) * 10);
+            s.push('<polyline points="' + it.sx.toFixed(1) + ',' + it.ay.toFixed(1) + ' ' + ex.toFixed(1) + ',' + it.ly.toFixed(1) + ' ' + shelfX.toFixed(1) + ',' + it.ly.toFixed(1) + '" fill="none" stroke="' + it.col + '" stroke-width="1.2" opacity="0.88"/>');
+            s.push('<circle cx="' + it.sx.toFixed(1) + '" cy="' + it.ay.toFixed(1) + '" r="2.2" fill="' + it.col + '"/>');
+            var bx = isRight ? shelfX : (shelfX - 30);
+            s.push('<rect x="' + bx.toFixed(1) + '" y="' + (it.ly - 9).toFixed(1) + '" width="30" height="17" rx="3" fill="#ffffff" stroke="' + it.col + '" stroke-width="1.2"/>');
+            s.push('<text x="' + (bx + 15).toFixed(1) + '" y="' + (it.ly + 3.5).toFixed(1) + '" text-anchor="middle" font-size="10.5" font-weight="800" fill="' + it.col + '">#' + it.idx + '</text>');
+          }
+        }
+        renderSideColumn(secCalloutsLeft, false);
+        renderSideColumn(secCalloutsRight, true);
+      }
+
+      // 3. RIGHT ENGINEERING SCHEDULE TABLE, NOTES & TITLE BLOCK
+      var rx = 855, rw = 517;
+      s.push('<rect x="' + rx + '" y="32" width="' + rw + '" height="480" fill="#ffffff" stroke="#0f172a" stroke-width="1.6"/>');
+      s.push('<rect x="' + rx + '" y="32" width="' + rw + '" height="26" fill="#0f172a"/>');
+      s.push('<text x="' + (rx + 10) + '" y="49" font-size="11.5" font-weight="800" fill="#ffffff">INTENTIONAL FLAW &amp; CALIBRATION REFLECTOR SCHEDULE</text>');
+
+      var colsX = [rx + 6, rx + 30, rx + 92, rx + 215, rx + 262, rx + 308, rx + 362, rx + 412, rx + 462];
+      var headers = ['#', 'Tag', 'Flaw Type / Zone', 'X (mm)', 'Y (mm)', 'Z1–Z2', 'H × ℓ', 'Skew', 'Tilt'];
+      s.push('<rect x="' + rx + '" y="58" width="' + rw + '" height="22" fill="#e2e8f0" stroke="#94a3b8" stroke-width="0.8"/>');
+      for (var hIdx = 0; hIdx < headers.length; hIdx++) {
+        s.push('<text x="' + colsX[hIdx] + '" y="73" font-size="9.5" font-weight="800" fill="#0f172a">' + headers[hIdx] + '</text>');
+      }
+
+      var rowH = defects.length > 16 ? Math.max(14, Math.floor(420 / defects.length)) : 24;
+      for (var rIdx = 0; rIdx < defects.length; rIdx++) {
+        var dfR = defects[rIdx];
+        var ry = 80 + rIdx * rowH;
+        var isSdhR = (dfR.loc === 'SDH_CAL');
+        var hVal = isSdhR ? (dfR.dia || 3.2) : Math.max(0.1, dfR.z2 - dfR.z1);
+        var txtY = ry + Math.round(rowH * 0.65);
+        s.push('<rect x="' + rx + '" y="' + ry + '" width="' + rw + '" height="' + rowH + '" fill="' + (rIdx % 2 === 0 ? '#ffffff' : '#f8fafc') + '" stroke="#cbd5e1" stroke-width="0.6"/>');
+        s.push('<text x="' + colsX[0] + '" y="' + txtY + '" font-size="' + (rowH < 18 ? '8.2' : '9.5') + '" font-weight="800" fill="#0f172a">' + (rIdx + 1) + '</text>');
+        s.push('<text x="' + colsX[1] + '" y="' + txtY + '" font-size="' + (rowH < 18 ? '8.2' : '9.5') + '" font-weight="700" fill="#1d4ed8">' + escXml(dfR.tag) + '</text>');
+        s.push('<text x="' + colsX[2] + '" y="' + txtY + '" font-size="' + (rowH < 18 ? '8' : '9') + '" font-weight="600" fill="#0f172a">' + escXml(dfR.type.substring(0, 22)) + '</text>');
+        s.push('<text x="' + colsX[3] + '" y="' + txtY + '" font-size="' + (rowH < 18 ? '8.2' : '9.5') + '" fill="#0f172a">' + dfR.x + '</text>');
+        s.push('<text x="' + colsX[4] + '" y="' + txtY + '" font-size="' + (rowH < 18 ? '8.2' : '9.5') + '" fill="#0f172a">' + dfR.y + '</text>');
+        s.push('<text x="' + colsX[5] + '" y="' + txtY + '" font-size="' + (rowH < 18 ? '8.2' : '9.5') + '" fill="#0f172a">' + (isSdhR ? ('Z=' + dfR.z1) : (dfR.z1 + '–' + dfR.z2)) + '</text>');
+        s.push('<text x="' + colsX[6] + '" y="' + txtY + '" font-size="' + (rowH < 18 ? '8.2' : '9.5') + '" font-weight="700" fill="#0f172a">' + (isSdhR ? ('Ø' + hVal) : (hVal.toFixed(1) + '×' + dfR.len)) + '</text>');
+        s.push('<text x="' + colsX[7] + '" y="' + txtY + '" font-size="' + (rowH < 18 ? '8.2' : '9.5') + '" fill="#0f172a">' + (dfR.skew || 0) + '°</text>');
+        s.push('<text x="' + colsX[8] + '" y="' + txtY + '" font-size="' + (rowH < 18 ? '8.2' : '9.5') + '" fill="#0f172a">' + (dfR.tilt || 0) + '°</text>');
+      }
+
+      var ny = 524;
+      s.push('<rect x="' + rx + '" y="' + ny + '" width="' + rw + '" height="225" fill="#f8fafc" stroke="#0f172a" stroke-width="1.6"/>');
+      s.push('<rect x="' + rx + '" y="' + ny + '" width="' + rw + '" height="24" fill="#1e293b"/>');
+      s.push('<text x="' + (rx + 10) + '" y="' + (ny + 16) + '" font-size="11" font-weight="800" fill="#ffffff">FABRICATION, WELDING &amp; ASME SEC. V QUALIFICATION NOTES</text>');
+      var notes = [
+        '1. All dimensions in mm. Origin: X=0 Left Edge, Y=0 Weld CL, Z=0 Top OD. Machining tol: ' + machTol + ' | Surface: ' + surfaceRa + '.',
+        '2. Acoustic equivalence: Block material (' + blockMat + ', Heat: ' + heatNo + ') matches production P-Number & heat-treat.',
+        '3. Qualified thickness range per ASME Sec. V Art. 4 App. IX: ' + qual.minT + ' mm to ' + qual.maxT + ' mm (T_block ± 13 mm).',
+        '4. Reference Cal. SDH per T-434.2: Ø ' + qual.sdhPaut.toFixed(1) + ' mm (PAUT) / Ø ' + qual.sdhTofd.toFixed(1) + ' mm (TOFD).',
+        '5. Intentional flaws implanted via controlled GTAW/SMAW weld stop-start, EDM notch, or carbon-arc technique.',
+        '6. Legend: RED = Surface Flaw (OD/ID) | GREEN = Subsurface Planar Flaw | BLUE = Calibration SDH.'
+      ];
+      var curNoteY = ny + 42;
+      for (var nIdx = 0; nIdx < notes.length; nIdx++) {
+        var words = notes[nIdx].split(' ');
+        var line = '';
+        var maxChars = 74;
+        for (var wIdx = 0; wIdx < words.length; wIdx++) {
+          var testLine = line ? (line + ' ' + words[wIdx]) : words[wIdx];
+          if (testLine.length > maxChars) {
+            s.push('<text x="' + (rx + 10) + '" y="' + curNoteY + '" font-size="9.2" font-weight="600" fill="#1e293b">' + escXml(line) + '</text>');
+            curNoteY += 13;
+            line = '   ' + words[wIdx];
+          } else {
+            line = testLine;
+          }
+        }
+        if (line) {
+          s.push('<text x="' + (rx + 10) + '" y="' + curNoteY + '" font-size="9.2" font-weight="600" fill="#1e293b">' + escXml(line) + '</text>');
+          curNoteY += 18;
+        }
+      }
+
+      var ty = 760;
+      var stampCol = dwgStatus === 'APPROVED FOR FAB' ? '#047857' : (dwgStatus === 'FOR REVIEW' ? '#b45309' : '#64748b');
+      s.push('<rect x="' + rx + '" y="' + ty + '" width="' + rw + '" height="202" fill="#ffffff" stroke="#0f172a" stroke-width="2"/>');
+      s.push('<rect x="' + rx + '" y="' + ty + '" width="' + rw + '" height="30" fill="#0f172a"/>');
+      s.push('<text x="' + (rx + 10) + '" y="' + (ty + 20) + '" font-size="11.5" font-weight="900" fill="#ffffff">FlawCAD™ — NDT VALIDATION / CALIBRATION BLOCK</text>');
+      s.push('<rect x="' + (rx + 375) + '" y="' + (ty + 6) + '" width="132" height="18" rx="4" fill="' + stampCol + '"/>');
+      s.push('<text x="' + (rx + 441) + '" y="' + (ty + 18.5) + '" text-anchor="middle" font-size="9" font-weight="900" fill="#ffffff">' + escXml(dwgStatus) + '</text>');
+
+      s.push('<text x="' + (rx + 10) + '" y="' + (ty + 50) + '" font-size="10.5" font-weight="700" fill="#475569">BLOCK ID:</text>');
+      s.push('<text x="' + (rx + 95) + '" y="' + (ty + 50) + '" font-size="11" font-weight="900" fill="#0f172a">' + escXml(blockId) + '</text>');
+      s.push('<text x="' + (rx + 265) + '" y="' + (ty + 50) + '" font-size="10.5" font-weight="700" fill="#475569">CODE:</text>');
+      s.push('<text x="' + (rx + 315) + '" y="' + (ty + 50) + '" font-size="11" font-weight="800" fill="#1d4ed8">' + escXml(codeStd.replace('_', ' ')) + '</text>');
+
+      s.push('<text x="' + (rx + 10) + '" y="' + (ty + 74) + '" font-size="10.5" font-weight="700" fill="#475569">MATERIAL:</text>');
+      s.push('<text x="' + (rx + 95) + '" y="' + (ty + 74) + '" font-size="10.5" font-weight="800" fill="#0f172a">' + escXml(blockMat + ' | ' + heatNo) + '</text>');
+
+      s.push('<text x="' + (rx + 10) + '" y="' + (ty + 98) + '" font-size="10.5" font-weight="700" fill="#475569">DIMENSIONS:</text>');
+      s.push('<text x="' + (rx + 95) + '" y="' + (ty + 98) + '" font-size="10.5" font-weight="800" fill="#0f172a">L=' + L + ' × W=' + W + ' (-Y=' + negY + ', +Y=' + posY + ') × T=' + T + ' mm</text>');
+
+      s.push('<text x="' + (rx + 10) + '" y="' + (ty + 122) + '" font-size="10.5" font-weight="700" fill="#475569">FINISH / TOL:</text>');
+      s.push('<text x="' + (rx + 95) + '" y="' + (ty + 122) + '" font-size="10.5" font-weight="700" fill="#0f172a">' + escXml(surfaceRa + ' | ' + machTol + ' | ' + weldProc) + '</text>');
+
+      s.push('<text x="' + (rx + 10) + '" y="' + (ty + 146) + '" font-size="10.5" font-weight="700" fill="#475569">CLIENT / DOC:</text>');
+      s.push('<text x="' + (rx + 95) + '" y="' + (ty + 146) + '" font-size="10.5" font-weight="700" fill="#0f172a">' + escXml(clientRef + ' | ' + docNo) + '</text>');
+
+      s.push('<line x1="' + rx + '" y1="' + (ty + 162) + '" x2="' + (rx + rw) + '" y2="' + (ty + 162) + '" stroke="#0f172a" stroke-width="1.2"/>');
+      s.push('<text x="' + (rx + 10) + '" y="' + (ty + 184) + '" font-size="10.5" font-weight="700" fill="#0f172a">PREPARED: ' + escXml(prepBy) + '</text>');
+      s.push('<text x="' + (rx + 255) + '" y="' + (ty + 184) + '" font-size="10.5" font-weight="800" fill="#047857">APPROVED: ' + escXml(apprBy) + '</text>');
+
+      s.push('</svg>');
+      host.innerHTML = s.join('');
+      attachCadInteractionHandlers();
+      autoSaveDraft();
+    }
+
+    function attachCadInteractionHandlers() {
+      var svg = document.getElementById('flawCadSvg');
+      var planGroup = document.getElementById('planViewGroup');
+      if (!svg || !planGroup) return;
+
+      var nodes = svg.querySelectorAll('.cad-flaw-drag');
+      for (var i = 0; i < nodes.length; i++) {
+        nodes[i].addEventListener('mousedown', function (e) {
+          e.preventDefault();
+          var id = parseInt(this.getAttribute('data-flaw-id'), 10);
+          selectedDefectId = id;
+          var df = null;
+          for (var k = 0; k < defects.length; k++) {
+            if (defects[k].id === id) { df = defects[k]; break; }
+          }
+          if (!df) return;
+          dragState = { id: id, startClientX: e.clientX, startClientY: e.clientY, origX: df.x, origY: df.y };
+          renderDefectEditor();
+        });
+      }
+    }
+
+    window.addEventListener('mousemove', function (e) {
+      if (!dragState) return;
+      var svg = document.getElementById('flawCadSvg');
+      var planGroup = document.getElementById('planViewGroup');
+      if (!svg || !planGroup) return;
+
+      var rect = svg.getBoundingClientRect();
+      var viewScaleX = 1400 / Math.max(1, rect.width);
+      var planScale = parseFloat(planGroup.getAttribute('data-scale')) || 1;
+      var dxMm = ((e.clientX - dragState.startClientX) * viewScaleX) / planScale;
+      var dyMm = -((e.clientY - dragState.startClientY) * viewScaleX) / planScale;
+
+      var L = numVal('blockL', 400);
+      var negY = numVal('wingNegY', 150);
+      var posY = numVal('wingPosY', 150);
+      var snap = boolVal('snapGrid10', true);
+
+      var newX = dragState.origX + dxMm;
+      var newY = dragState.origY + dyMm;
+      if (snap) { newX = Math.round(newX / 10) * 10; newY = Math.round(newY / 5) * 5; }
+      else { newX = Math.round(newX * 10) / 10; newY = Math.round(newY * 10) / 10; }
+      newX = Math.max(15, Math.min(L - 15, newX));
+      newY = Math.max(-negY + 10, Math.min(posY - 10, newY));
+
+      for (var i = 0; i < defects.length; i++) {
+        if (defects[i].id === dragState.id) { defects[i].x = newX; defects[i].y = newY; break; }
+      }
+      renderCAD();
+    });
+
+    window.addEventListener('mouseup', function () {
+      if (dragState) { dragState = null; renderDefectEditor(); }
+    });
+
+    window.addEventListener('keydown', function (e) {
+      if (!selectedDefectId) return;
+      var tag = document.activeElement && document.activeElement.tagName;
+      if (tag === 'INPUT' || tag === 'SELECT' || tag === 'TEXTAREA') return;
+      var step = e.shiftKey ? 5 : 1;
+      var moved = false;
+      for (var i = 0; i < defects.length; i++) {
+        if (defects[i].id === selectedDefectId) {
+          if (e.key === 'ArrowLeft')  { defects[i].x -= step; moved = true; }
+          if (e.key === 'ArrowRight') { defects[i].x += step; moved = true; }
+          if (e.key === 'ArrowUp')    { defects[i].y += step; moved = true; }
+          if (e.key === 'ArrowDown')  { defects[i].y -= step; moved = true; }
+          break;
+        }
+      }
+      if (moved) { e.preventDefault(); renderDefectEditor(); renderCAD(); }
+    });
+
+    function triggerDownload(blob, filename) {
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+    }
+
+    function exportSVG() {
+      var svgEl = document.getElementById('flawCadSvg');
+      if (!svgEl) return;
+      var xml = new XMLSerializer().serializeToString(svgEl);
+      triggerDownload(new Blob([xml], { type: 'image/svg+xml;charset=utf-8' }), elVal('blockId', 'FlawCAD') + '.svg');
+    }
+
+    function exportPNG() {
+      var svgEl = document.getElementById('flawCadSvg');
+      if (!svgEl) return;
+      var xml = new XMLSerializer().serializeToString(svgEl);
+      var img = new Image();
+      var svgBlob = new Blob([xml], { type: 'image/svg+xml;charset=utf-8' });
+      var url = URL.createObjectURL(svgBlob);
+      img.onload = function () {
+        var canvas = document.createElement('canvas');
+        canvas.width = 2800;
+        canvas.height = 1980;
+        var ctx = canvas.getContext('2d');
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+        URL.revokeObjectURL(url);
+        canvas.toBlob(function (pngBlob) {
+          if (pngBlob) triggerDownload(pngBlob, elVal('blockId', 'FlawCAD') + '.png');
+        }, 'image/png');
+      };
+      img.src = url;
+    }
+
+    function exportDXF() {
+      var L = numVal('blockL', 400);
+      var T = numVal('blockT', 40);
+      var negY = numVal('wingNegY', 150);
+      var posY = numVal('wingPosY', 150);
+      var W = negY + posY;
+      var prof = computeGrooveProfile();
+
+      var dxf = ['0', 'SECTION', '2', 'ENTITIES'];
+      function addLine(layer, x1, y1, x2, y2) {
+        dxf.push('0', 'LINE', '8', layer, '10', x1.toFixed(3), '20', y1.toFixed(3), '30', '0.0', '11', x2.toFixed(3), '21', y2.toFixed(3), '31', '0.0');
+      }
+      function addCircle(layer, cx, cy, r) {
+        dxf.push('0', 'CIRCLE', '8', layer, '10', cx.toFixed(3), '20', cy.toFixed(3), '30', '0.0', '40', r.toFixed(3));
+      }
+      function addText(layer, x, y, h, txt) {
+        dxf.push('0', 'TEXT', '8', layer, '10', x.toFixed(3), '20', y.toFixed(3), '30', '0.0', '40', h.toFixed(2), '1', txt);
+      }
+
+      addLine('BLOCK_OUTLINE', 0, 0, L, 0);
+      addLine('BLOCK_OUTLINE', L, 0, L, W);
+      addLine('BLOCK_OUTLINE', L, W, 0, W);
+      addLine('BLOCK_OUTLINE', 0, W, 0, 0);
+      addLine('CENTERLINES', -15, negY, L + 15, negY);
+      addLine('WELD_GROOVE', 0, negY + prof.topNegY, L, negY + prof.topNegY);
+      addLine('WELD_GROOVE', 0, negY + prof.topPosY, L, negY + prof.topPosY);
+
+      var secBaseY = -T - 80;
+      addLine('BLOCK_OUTLINE', 0, secBaseY, W, secBaseY);
+      addLine('BLOCK_OUTLINE', W, secBaseY, W, secBaseY + T);
+      addLine('BLOCK_OUTLINE', W, secBaseY + T, 0, secBaseY + T);
+      addLine('BLOCK_OUTLINE', 0, secBaseY + T, 0, secBaseY);
+      addLine('CENTERLINES', negY, secBaseY - 15, negY, secBaseY + T + 15);
+
+      for (var p = 0; p < prof.ptsNeg.length - 1; p++) {
+        addLine('WELD_GROOVE', negY + prof.ptsNeg[p].y, secBaseY + (T - prof.ptsNeg[p].z), negY + prof.ptsNeg[p + 1].y, secBaseY + (T - prof.ptsNeg[p + 1].z));
+      }
+      for (var q = 0; q < prof.ptsPos.length - 1; q++) {
+        addLine('WELD_GROOVE', negY + prof.ptsPos[q].y, secBaseY + (T - prof.ptsPos[q].z), negY + prof.ptsPos[q + 1].y, secBaseY + (T - prof.ptsPos[q + 1].z));
+      }
+
+      for (var i = 0; i < defects.length; i++) {
+        var d = defects[i];
+        var layer = d.loc === 'SDH_CAL' ? 'CALIBRATION_SDH' : 'FLAWS_DEFECTS';
+        var rad = (d.skew || 0) * Math.PI / 180;
+        var dx = (d.len / 2) * Math.cos(rad);
+        var dy = (d.len / 2) * Math.sin(rad);
+        var py = negY + d.y;
+        addLine(layer, d.x - dx, py - dy, d.x + dx, py + dy);
+        addText('TEXT_LABELS', d.x, py + 4, 4.0, d.tag);
+
+        var sx = negY + d.y;
+        if (d.loc === 'SDH_CAL') {
+          var syDxf = secBaseY + (T - d.z1);
+          var rSdh = (d.dia || 3.2) / 2;
+          addCircle(layer, sx, syDxf, rSdh);
+          addText('TEXT_LABELS', sx + rSdh + 2, syDxf, 3.0, d.tag + ' (D=' + (d.dia || 3.2) + ')');
+        } else {
+          var szTop = secBaseY + (T - d.z1);
+          var szBot = secBaseY + (T - d.z2);
+          addLine(layer, sx, szTop, sx, szBot);
+        }
+      }
+
+      var tbX = L + 40;
+      addText('TITLE_BLOCK', tbX, W - 10, 6.0, 'FlawCAD - ' + elVal('blockId', 'VB-PAUT-TOFD-01') + ' [' + elVal('dwgStatus', 'APPROVED') + ']');
+      addText('TITLE_BLOCK', tbX, W - 22, 4.0, 'Material: ' + elVal('blockMat', '') + ' | Heat: ' + elVal('heatNo', ''));
+      addText('TITLE_BLOCK', tbX, W - 32, 4.0, 'Finish: ' + elVal('surfaceRa', '') + ' | Tol: ' + elVal('machTol', ''));
+      for (var sIdx = 0; sIdx < defects.length; sIdx++) {
+        var ds = defects[sIdx];
+        addText('SCHEDULE', tbX, W - 50 - sIdx * 9, 3.5, ds.tag + ': X=' + ds.x + ' Y=' + ds.y + ' Z=' + ds.z1 + '-' + ds.z2 + ' L=' + ds.len);
+      }
+
+      dxf.push('0', 'ENDSEC', '0', 'EOF');
+      triggerDownload(new Blob([dxf.join('\r\n')], { type: 'application/dxf' }), elVal('blockId', 'FlawCAD') + '.dxf');
+    }
+
+    function exportProjectJSON() {
+      var payload = buildProjectPayload();
+      triggerDownload(new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' }), payload.blockId + '.json');
+    }
+
+    function importProjectJSON(evt) {
+      var file = evt.target.files[0];
+      if (!file) return;
+      var reader = new FileReader();
+      reader.onload = function (e) {
+        try {
+          applyProjectData(JSON.parse(e.target.result));
+          renderGrooveRegionEditor();
+          renderDefectEditor();
+          updateCodeQualificationCard();
+          renderCAD();
+        } catch (err) {
+          console.error('Invalid JSON file:', err);
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    window.onload = function () {
+      grooveRegions = buildDefaultGrooveRegions(40);
+      defects = buildAppIxDefault6List(40, 'SEC8_DIV2');
+      try {
+        var saved = localStorage.getItem(AUTOSAVE_KEY);
+        if (saved) applyProjectData(JSON.parse(saved));
+      } catch (e) {}
+      renderGrooveRegionEditor();
+      renderDefectEditor();
+      updateCodeQualificationCard();
+      renderCAD();
+      runSingleFlawEval();
+    };
+  </script>
+</body>
+</html>

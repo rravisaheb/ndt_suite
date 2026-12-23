@@ -74,6 +74,21 @@ void main() {
     expect(invalid.value, isNull);
   });
 
+  test('matches the workbook 32 mm, 5 MHz near-field example', () {
+    final calculation = service.calculateBeam(
+      const UtBeamInput(
+        frequencyMHz: 5,
+        velocityMetersPerSecond: 3250,
+        elementDiameterMm: 32,
+        soundPathMm: 0,
+      ),
+    );
+    final result = calculation.value!;
+
+    expect(result.wavelengthMm, closeTo(0.65, 1e-12));
+    expect(result.nearFieldMm, closeTo(393.846153846, 1e-9));
+  });
+
   test('calculates flat-plate skip distances, V-path, and depth', () {
     final calculation = service.calculateSkip(
       const UtSkipInput(

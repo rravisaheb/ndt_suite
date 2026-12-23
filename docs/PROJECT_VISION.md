@@ -14,7 +14,7 @@ Provide a cross-platform workspace for NDT flaw evaluation workflows, inspection
 - Product Owned By: Jigar Mehta
 - Authored By: Nebulus Softwares
 
-The current app version is `1.0.0+1` in `pubspec.yaml`; the Home screen displays `v1.0.0`.
+The current app version is `1.0.1+2` in `pubspec.yaml`; the Home screen displays `v1.0.1`.
 
 ## Current modules
 

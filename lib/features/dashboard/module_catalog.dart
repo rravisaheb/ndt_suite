@@ -27,19 +27,19 @@ const moduleCatalog = <ModuleDefinition>[
     description: 'Enter flaw measurements and review the evaluation output.',
     icon: Icons.rule_folder_outlined,
     plannedFeatures: [
-      'Three prototype method selections',
-      'Dimension validation and proximity classification',
-      'Live evaluation summary and geometry classification',
+      'Four distinct blueprint prototype methods',
+      'Single-flaw evaluation with thickness and cladding inputs',
+      'Pairwise flaw grouping and aligned-planar check',
     ],
     plannedInputs: [
-      'Wall thickness',
-      'Flaw length and through-wall height',
-      'Flaw depth and reference surface',
+      't₁ and optional dissimilar-side t₂',
+      'Length, height, and nearest-surface ligament',
+      'Cladding and interpolation mode',
     ],
     plannedOutputs: [
       'Flaw classification',
-      'Evaluation limits and basis',
-      'Result, warnings, and review record',
+      'Clause, limits, and prototype result',
+      'Combined or separate pair decision',
     ],
   ),
   ModuleDefinition(
@@ -112,8 +112,8 @@ const moduleCatalog = <ModuleDefinition>[
     icon: Icons.architecture_outlined,
     plannedFeatures: [
       'Live plate/pipe geometry and weld groove sketch',
-      'Editable reflector layout, spacing, and depth checks',
-      'Auto-fit dimensions and title-block preview',
+      'Add/remove reflector positions and depth checks',
+      'Prototype qualification range and draft title block',
     ],
     plannedInputs: [
       'Block geometry, material, and access',
@@ -123,7 +123,24 @@ const moduleCatalog = <ModuleDefinition>[
     plannedOutputs: [
       'Dimensioned drawing views',
       'Geometry review warnings',
-      'Export and revision information',
+      'Draft status and calibration dimensions',
+    ],
+  ),
+  ModuleDefinition(
+    title: 'Code Reference Tables',
+    shortTitle: 'References',
+    description:
+        'Browse the reference tables and behavior copied from blueprint 2.',
+    icon: Icons.table_chart_outlined,
+    plannedFeatures: [
+      'Acceptance code matrix',
+      'Division 2, B31.1, and B31.3 reference tables',
+      'API 650 table and pairwise grouping summary',
+    ],
+    plannedInputs: [],
+    plannedOutputs: [
+      'Read-only prototype reference data',
+      'Thickness ranges and grouping summaries',
     ],
   ),
 ];
